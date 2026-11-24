@@ -81,19 +81,25 @@ function Project() {
           delay: 0.5,
           ease: "power4.inOut"
         })
-        gsap.to(videoRef.current, {
-          transform: 'scale(1)',
-          duration: 2.25,
-          ease: "power3.inOut",
-          delay: 0.5,
-        })
+        // videoRef is only attached when a project uses a local <video>; the
+        // YouTube embeds don't, and tweening null spams GSAP warnings.
+        if (videoRef.current) {
+          gsap.to(videoRef.current, {
+            transform: 'scale(1)',
+            duration: 2.25,
+            ease: "power3.inOut",
+            delay: 0.5,
+          })
+        }
+        // Show the compiler early (was delay 3, which left it invisible for ~4-5s
+        // after arriving, so a command typed then went into an unseen box).
         gsap.to(compilerRef.current, {
           top: '2vh',
           left: '1.5vw',
           opacity: '1',
           duration: 0.5,
           ease: "power3.out",
-          delay: 3,
+          delay: 0.6,
         })
         gsap.to(projectCont.current, {
           y: '0',       // Start from below the screen

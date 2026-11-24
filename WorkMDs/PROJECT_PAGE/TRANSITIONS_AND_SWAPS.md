@@ -27,7 +27,19 @@ Before: a boolean `isSwap` was set `true` then reset too quickly, causing race/t
 Now: each switch increments a counter, so transition re-trigger is deterministic.
 
 ## Command handler helper
-`Compiler.js` uses `runProjectSwap(targetComponent, closeCompiler=false)` to keep switch behavior consistent.
+`Compiler.js` routes every project switch through `runProjectSwap(targetComponent)`. Since 2026-11-24 it:
+- **always collapses the compiler** (`undoLoad`) when a swap starts. Before, only `/skillweave` did,
+  so `/rilli` and `/rentique` left the open `/help` list over the new project's title (the
+  "command box bugs out on Rentique" report).
+- **ignores** a command for the project already on screen, and any project command sent during the
+  900ms swap window (`swapTimer` ref, cleared on unmount). Before, stacked timeouts made the page
+  flip through several projects.
+
+## Compiler fade-in
+`revealLandingPage()` in `Project.js` fades the compiler in with `delay: 0.6`. It was `3`, which left
+the compiler invisible for about 4-5s after arriving on `/project`. It also skips the `videoRef` tween
+when no local `<video>` is mounted (the YouTube embeds don't use one), which removed the GSAP
+null-target warnings.
 
 ## Tuning points
 - Transition start timing: in `Compiler.js` timeout before `setCurrentComponent` (currently `900ms`).

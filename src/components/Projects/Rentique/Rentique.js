@@ -54,20 +54,20 @@ function Rentique({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs
         <div ref={projectCont} className='ProjectCont'>
             <div className='ProjectDeet'>
               <div className='ProjectDeetTop'>
-                <p>Rentique is a stylish and user-friendly platform that allows users to browse and rent traditional Indian wedding attire, making it easy to find the perfect outfit for any celebration.</p>
+                <p>A rental platform for traditional Indian wedding wear. Browse, pick and book the right outfit for every celebration.</p>
               </div>
               <div className='ProjectDeetBottom'>
                   <div>
                     <span className='Head'>Role</span>
-                    <span className='Text'>Web Developer, BackEnd</span>
+                    <span className='Text'>Full-Stack Developer</span>
                   </div>
                   <div>
                     <span className='Head'>Tasks</span>
-                    <span className='Text'>UI/UX Design, Custom Animations, Functionalities and Backend, Webflow Integration, GSAP Animations, Responsive Design, Testing and Deployment.</span>
+                    <span className='Text'>UI/UX design, GSAP animations, React front end, PostgreSQL back end, inventory and bookings, testing and deployment.</span>
                   </div>
                   <div>
-                    <span className='Head'>Link</span>
-                    <span className='Text'>Not Osu</span>
+                    <span className='Head'>Stack</span>
+                    <span className='Text'>React, GSAP, PostgreSQL</span>
                   </div>
               </div>
             </div>
@@ -84,8 +84,8 @@ function Rentique({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs
                 </video> */}
             </div>
             <div>
-              <p>Rentique was built to make renting clothes for Indian weddings simple, stylish, and stress-free.</p>
-              <p>The platform needed to feel elegant yet approachable, with fluid interactions and a seamless user experience. I developed the front end in React, using GSAP to bring the UI to life with subtle animations that enhanced the browsing and booking flow. On the backend, I used PostgreSQL to manage inventory, user data, and booking logistics, ensuring everything ran smoothly behind the scenes. The result was a responsive, full-stack experience tailored for celebration.</p>
+              <p className='Lead'>Rentique makes renting an outfit for an Indian wedding simple, stylish and stress-free.</p>
+              <p>It had to feel elegant but never fussy. I built the front end in React, with small GSAP animations that carry you from browsing to booking. Behind it, PostgreSQL keeps track of inventory, accounts and every booking, and the whole thing stays responsive on any screen.</p>
             </div>
             <div className='VIDEO'>
             <YouTubeEmbed videoId="PDxsa0LJjJc" />
@@ -100,7 +100,7 @@ function Rentique({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs
                     <source src={List} type="video/mp4" class="" />
                 </video> */}
             </div>
-            <p>Rentique was where I really deepened my understanding of full-stack development, especially the connection between PostgreSQL and React. While I was comfortable with front-end work, this project pushed me to handle data flow between the client and server. I learned how to structure and query a PostgreSQL database efficiently, set up endpoints, and ensure smooth communication with the React frontend. Managing user data, inventory, and rental requests in real-time taught me a lot about state management, asynchronous operations, and backend logic. It was a big step forward in building scalable, connected applications.</p>
+            <p>Rentique is where full-stack really sank in, especially the link between PostgreSQL and React. I was at home on the front end; here I had to own the data too. I designed and queried the database, set up the endpoints and kept client and server in step. Handling users, inventory and rental requests as they came in taught me a lot about state, async code and backend logic, and it was a big step towards building apps that scale.</p>
             <div className='VIDEO'>
               <YouTubeEmbed videoId="rJA1ifnbG0g" />
                 {/* <video ref={videoRef} 
