@@ -72,26 +72,47 @@ function Gallery() {
     return () => tl.kill();
   }, []);
 
-  // Collage title: every so often one or two random letters twitch, glitch (red/cyan split) or
-  // flicker, on a random timer so it never settles into a rhythm.
+  // Collage title: every so often one or two random letters act up, on a random timer so it never
+  // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), the
+  // letter swaps to another "magazine" font, the box inverts black/white, or the letter twitches.
   useEffect(() => {
     if (layout !== 'collage') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const effects = ['twitch', 'twitch', 'glitch', 'glitch', 'flicker'];
+    const FONTS = [
+      { fontFamily: 'Canopee', fontWeight: 400, fontStyle: 'normal' },
+      { fontFamily: 'NeueMontreal', fontWeight: 700, fontStyle: 'normal' },
+      { fontFamily: 'NeueMontreal', fontWeight: 400, fontStyle: 'italic' },
+      { fontFamily: 'Sohne, Apercu', fontWeight: 400, fontStyle: 'normal' },
+      { fontFamily: 'Alliance', fontWeight: 400, fontStyle: 'normal' },
+      { fontFamily: 'Apercu', fontWeight: 400, fontStyle: 'normal' },
+    ];
+    const effects = ['drop', 'drop', 'font', 'font', 'font', 'invert', 'twitch', 'twitch'];
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+    const busy = new WeakSet();
     const tick = () => {
-      const letters = heroRef.current ? [...heroRef.current.querySelectorAll('.gl')] : [];
+      const boxes = titleRef.current.filter(Boolean);
       const count = Math.random() < 0.7 ? 1 : 2;
-      for (let k = 0; k < count && letters.length; k += 1) {
-        const el = letters[Math.floor(Math.random() * letters.length)];
+      for (let k = 0; k < count && boxes.length; k += 1) {
+        const box = boxes[Math.floor(Math.random() * boxes.length)];
+        const letter = box.querySelector('.gl');
+        if (!letter || busy.has(box)) continue;
+        busy.add(box);
         const fx = effects[Math.floor(Math.random() * effects.length)];
-        el.classList.remove('twitch', 'glitch', 'flicker');
-        void el.offsetWidth; // restart the animation if the same letter is picked twice
-        el.classList.add(fx);
-        later(() => el.classList.remove(fx), 520);
+        if (fx === 'font') {
+          const f = FONTS[Math.floor(Math.random() * FONTS.length)];
+          Object.assign(letter.style, f);
+          later(() => { letter.style.fontFamily = ''; letter.style.fontWeight = ''; letter.style.fontStyle = ''; busy.delete(box); }, 350 + Math.random() * 900);
+        } else if (fx === 'twitch') {
+          letter.classList.add('twitch');
+          later(() => { letter.classList.remove('twitch'); busy.delete(box); }, 360);
+        } else {
+          const cls = fx === 'drop' ? 'gx-drop' : 'gx-invert';
+          box.classList.add(cls);
+          later(() => { box.classList.remove(cls); busy.delete(box); }, fx === 'drop' ? 300 + Math.random() * 800 : 180 + Math.random() * 320);
+        }
       }
-      later(tick, 500 + Math.random() * 1700);
+      later(tick, 450 + Math.random() * 1500);
     };
     later(tick, 2600); // start once the intro has settled
     return () => timers.forEach(clearTimeout);

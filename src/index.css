@@ -2221,9 +2221,19 @@ body{
   .cFloat, .cStampRing{ animation: none; }
 }
 
-/* Collage title glitches: JS adds .twitch / .glitch / .flicker to a random letter for ~0.5s */
-.gl{ display: inline-block; position: relative; font-style: normal; font: inherit; color: inherit; }
-.gl::before, .gl::after{ content: attr(data-c); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+/* Collage title acting up (Gallery.js picks a random letter every ~0.5-2s):
+   .gx-drop on the box: its paper vanishes, leaving the bare letter
+   .gx-invert on the box: black and white swap for a blink
+   .twitch on the letter: a quick jerk
+   (font swaps are set inline on the letter) */
+.gl{ display: inline-block; position: relative; font-style: inherit; font-weight: inherit; font-family: inherit; color: inherit; }
+.Gallery .GalleryTitle.ransom .gx-drop{
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.Gallery .GalleryTitle.ransom .gx-drop .gl{ color: #f2efe8; }
+.Gallery .GalleryTitle.ransom .gx-invert{ filter: invert(1); }
 .gl.twitch{ animation: glTwitch 0.34s steps(1) 1; }
 @keyframes glTwitch{
   0%{ transform: translate(0.03em, -0.02em) rotate(-5deg); }
@@ -2232,35 +2242,6 @@ body{
   75%{ transform: translate(-0.01em, -0.02em) rotate(3deg); }
   100%{ transform: none; }
 }
-.gl.glitch{ animation: glSkew 0.42s steps(2) 1; }
-.gl.glitch::before{ opacity: 0.9; color: #ff2a55; animation: glSliceA 0.42s steps(3) 1; }
-.gl.glitch::after{ opacity: 0.9; color: #22e6ff; animation: glSliceB 0.42s steps(3) 1; }
-@keyframes glSkew{
-  0%{ transform: skewX(-10deg) translateX(0.03em); }
-  50%{ transform: skewX(6deg) translateX(-0.02em); }
-  100%{ transform: none; }
-}
-@keyframes glSliceA{
-  0%{ clip-path: inset(8% 0 62% 0); transform: translate(-0.06em, 0); }
-  33%{ clip-path: inset(52% 0 18% 0); transform: translate(0.05em, 0); }
-  66%{ clip-path: inset(28% 0 44% 0); transform: translate(-0.03em, 0); }
-  100%{ clip-path: inset(0 0 100% 0); transform: none; }
-}
-@keyframes glSliceB{
-  0%{ clip-path: inset(60% 0 12% 0); transform: translate(0.06em, 0); }
-  33%{ clip-path: inset(14% 0 66% 0); transform: translate(-0.05em, 0); }
-  66%{ clip-path: inset(40% 0 30% 0); transform: translate(0.04em, 0); }
-  100%{ clip-path: inset(0 0 100% 0); transform: none; }
-}
-.gl.flicker{ animation: glFlicker 0.45s steps(1) 1; }
-@keyframes glFlicker{
-  0%{ opacity: 0.15; }
-  20%{ opacity: 1; }
-  40%{ opacity: 0.3; }
-  55%{ opacity: 1; }
-  70%{ opacity: 0.05; }
-  100%{ opacity: 1; }
-}
 @media (prefers-reduced-motion: reduce){
-  .gl.twitch, .gl.glitch, .gl.flicker, .gl.glitch::before, .gl.glitch::after{ animation: none; }
+  .gl.twitch{ animation: none; }
 }
