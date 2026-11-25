@@ -28,27 +28,43 @@ const WORDS = ['ART', 'INK', 'LOOK', 'NEW', '!!', '?!', 'DRAWN', 'WOW', 'MINE', 
 const RING_R = 235;
 const RING_LEN = 2 * Math.PI * RING_R; // the text is stretched to exactly this, so it meets itself
 
+// Cut-outs fill both side areas (left of the ring, right of the ring). Two lanes stay clear:
+//  - the ring itself (it spans roughly 22-78vw), so nothing reaches into it;
+//  - the KEEP SCROLLING cue beside it (about 13-28vw / 72-87vw, at mid-height): a cut-out in that
+//    column sits well above or below the cue, and drifts little enough that it never reaches it.
+// Widths are estimates in vw (stickers/doodles: their size; words: ~1.6vw a letter).
 function buildCutouts(seed) {
   const rng = rngFrom(seed);
-  const n = 12;
+  const n = 18;
   return Array.from({ length: n }, (_, i) => {
     const r = rng();
-    const kind = r < 0.22 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
-    // keep them out of the middle third, where the ring is
-    const side = i % 2 ? 1 : -1;
-    // only the outer edges of the screen: the ring spans roughly 22-78vw and the KEEP SCROLLING
-    // cues sit just outside it (about 15-27vw and 73-85vw), so cut-outs stay clear of both
-    const x = side < 0 ? 0.5 + rng() * 2.5 : 88.5 + rng() * 2;
+    const kind = r < 0.25 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
+    const word = WORDS[Math.floor(rng() * WORDS.length)];
+    const size = kind === 'word' ? 0 : 3.5 + rng() * 4.5;
+    const w = kind === 'word' ? 1.5 + word.length * 1.6 : size * 1.15; // a bit extra for rotation
+    const left = i % 2 === 0;
+    const x = left ? 1 + rng() * Math.max(0, 21 - w) : 78.5 + rng() * Math.max(0, 19 - w);
+    const inCueColumn = left ? x + w > 12 : x < 88;
+    let y;
+    let drift;
+    if (inCueColumn) {
+      // top or bottom band only, with a small drift: the cue is at 50% (62.5vh)
+      y = rng() < 0.5 ? 3 + rng() * 22 : 75 + rng() * 20;
+      drift = 6 + rng() * 8;
+    } else {
+      y = 3 + rng() * 92;
+      drift = 14 + rng() * 34;
+    }
     return {
       kind,
       doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
-      word: WORDS[Math.floor(rng() * WORDS.length)],
+      word,
       x,
-      y: 4 + rng() * 88, // % of the breaker's height
-      size: kind === 'word' ? 0 : 3.5 + rng() * 3.5,
-      rot: (rng() - 0.5) * 50,
-      spin: (rng() - 0.5) * 70, // extra turn across the whole scroll
-      drift: 18 + rng() * 40, // vh travelled across the whole scroll: different speeds = depth
+      y, // % of the breaker's height
+      size,
+      rot: (rng() - 0.5) * 40,
+      spin: (rng() - 0.5) * 50, // extra turn across the whole scroll
+      drift, // vh travelled across the whole scroll: different speeds = depth
       front: rng() < 0.35,
     };
   });

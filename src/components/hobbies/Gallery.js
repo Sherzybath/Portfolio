@@ -164,7 +164,8 @@ function Gallery() {
           // doesn't resize the box and shove the neighbouring letters around.
           lock(box);
           if (isCursive) {
-            Object.assign(letter.style, { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82', transform: '' });
+            letter.style.fontFamily = 'Canopee';
+            fitInk(letter, box, 0.8); // size the Canopee L to its (fixed-size) box, like the cursive swaps
           } else {
             letter.style.fontFamily = 'HomemadeApple, cursive';
             fitInk(letter, box, 0.74); // a little more margin: other boxes are tighter than the L's
