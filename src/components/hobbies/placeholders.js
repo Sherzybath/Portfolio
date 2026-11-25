@@ -9,8 +9,12 @@ const tones = [
   ['#2d3328', '#d3dccb'], ['#30283a', '#d8cfe6'],
 ];
 
+// spread over the sections: 4 portraits, 3 fan art, 3 OC
+const sectionOf = (i) => (i < 4 ? 'portraits' : i < 7 ? 'fanart' : 'oc');
+
 const placeholders = shapes.map(([w, h], i) => ({
   id: `untitled-${i + 6}`,
+  section: sectionOf(i),
   title: `Untitled ${String(i + 6).padStart(2, '0')}`,
   medium: 'Your next piece',
   note: 'Placeholder for future art.',

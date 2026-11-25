@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import Transition from '../../Transition';
 import GalleryCompiler from './GalleryCompiler';
 import Lightbox from './Lightbox';
-import artworks from './artworks';
+import artworks, { SECTIONS } from './artworks';
 import placeholders from './placeholders';
 import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLayout, ViewerLayout } from './Layouts';
 import CollageLayout from './collage/Collage';
@@ -21,18 +21,20 @@ const DEFAULT_LAYOUT = 'collage';
 const INTRO = { bg: '#1a1a1a', fg: '#e8e2d9' };
 const pad = (n) => String(n).padStart(2, '0');
 
-// Real pieces first-ish, placeholders mixed in, so the layouts look like a lived-in portfolio.
+// Section by section (in SECTIONS order); within a section the real pieces lead and the
+// placeholders are mixed in, so each section looks like a lived-in part of the portfolio.
 function buildItems() {
-  if (!USE_PLACEHOLDERS) return artworks;
   const out = [];
-  const real = [...artworks];
-  const fake = [...placeholders];
-  const pattern = 'RFRFFRFRFFRFFFF'; // R = real piece, F = placeholder
-  for (const c of pattern) {
-    const next = c === 'R' ? real.shift() || fake.shift() : fake.shift() || real.shift();
-    if (next) out.push(next);
-  }
-  return out.concat(real, fake);
+  SECTIONS.forEach((sec) => {
+    const real = artworks.filter((a) => a.section === sec.id);
+    const fake = USE_PLACEHOLDERS ? placeholders.filter((a) => a.section === sec.id) : [];
+    while (real.length || fake.length) {
+      if (real.length) out.push(real.shift());
+      if (fake.length) out.push(fake.shift());
+      if (fake.length && !real.length) out.push(fake.shift());
+    }
+  });
+  return out;
 }
 const ITEMS = buildItems();
 const VIEWS = { collage: CollageLayout, scroll: ScrollLayout, wall: WallLayout, index: IndexLayout, strip: StripLayout, masonry: MasonryLayout, viewer: ViewerLayout };

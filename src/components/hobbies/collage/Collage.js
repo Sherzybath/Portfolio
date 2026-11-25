@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import ArtImage from '../ArtImage';
 import Doodle, { DOODLE_KINDS } from './doodles';
 import Constellation from './Constellation';
+import Breaker from './Breaker';
+import { SECTIONS } from '../artworks';
 
 // 7. COLLAGE (Grit Pictures-inspired, ROUGH CONCEPT 2026-11-25).
 // The art is scattered like a scrapbook: polaroids, taped prints and clean cut-out photos,
@@ -58,7 +60,7 @@ function buildCollage(items, seed, cols) {
     rot: (rng() - 0.5) * 50,
     float: { dur: 5 + rng() * 6, delay: -rng() * 10, dist: 0.6 + rng() * 1.4 },
   }));
-  const notes = NOTES.map((text) => ({
+  const notes = NOTES.filter(() => rng() < 0.4).map((text) => ({
     text,
     x: 3 + rng() * 74,
     y: rng() * (height - 8),
@@ -155,43 +157,60 @@ const Piece = ({ p, n, open }) => {
   );
 };
 
+// One section of the collage: its own scattered wall of prints, doodles and notes.
+const CollageBlock = ({ items, seed, cols, open }) => {
+  const { pieces, doodles, notes, height } = useMemo(() => buildCollage(items, seed, cols), [items, seed, cols]);
+  return (
+    <section className='GalleryCollage' style={{ height: `${height}vw` }}>
+      {doodles.map((d, k) => (
+        <motion.div
+          key={`d${k}`}
+          className='cDoodleWrap'
+          style={{ width: `${d.size}vw` }}
+          initial={false}
+          animate={{ left: `${d.x}vw`, top: `${d.y}vw`, rotate: d.rot }}
+          transition={spring}
+        >
+          <div className='cFloat' style={floatStyle(d.float)}>
+            <Doodle kind={d.kind} />
+          </div>
+        </motion.div>
+      ))}
+      {notes.map((t, k) => (
+        <motion.span
+          key={`n${k}`}
+          className='cNote'
+          initial={false}
+          animate={{ left: `${t.x}vw`, top: `${t.y}vw`, rotate: t.rot }}
+          transition={spring}
+        >
+          {t.text}
+        </motion.span>
+      ))}
+      {pieces.map((p) => (
+        <Piece key={p.a.id} p={p} n={items.length} open={open} />
+      ))}
+    </section>
+  );
+};
+
+// The page: for each section, a Grit-style breaker (big rotating ring with the section name) and
+// then that section's collage. One constellation behind it all and one SHUFFLE stamp.
 export const CollageLayout = ({ items, open, seed, shuffle }) => {
   const cols = useCols();
-  const { pieces, doodles, notes, height } = useMemo(() => buildCollage(items, seed, cols), [items, seed, cols]);
+  const groups = SECTIONS
+    .map((sec) => ({ sec, items: items.filter((a) => a.section === sec.id) }))
+    .filter((g) => g.items.length);
 
   return (
     <>
       <Constellation />
-      <section className='GalleryCollage' style={{ height: `${height}vw` }}>
-        {doodles.map((d, k) => (
-          <motion.div
-            key={`d${k}`}
-            className='cDoodleWrap'
-            style={{ width: `${d.size}vw` }}
-            initial={false}
-            animate={{ left: `${d.x}vw`, top: `${d.y}vw`, rotate: d.rot }}
-            transition={spring}
-          >
-            <div className='cFloat' style={floatStyle(d.float)}>
-              <Doodle kind={d.kind} />
-            </div>
-          </motion.div>
-        ))}
-        {notes.map((t, k) => (
-          <motion.span
-            key={`n${k}`}
-            className='cNote'
-            initial={false}
-            animate={{ left: `${t.x}vw`, top: `${t.y}vw`, rotate: t.rot }}
-            transition={spring}
-          >
-            {t.text}
-          </motion.span>
-        ))}
-        {pieces.map((p) => (
-          <Piece key={p.a.id} p={p} n={items.length} open={open} />
-        ))}
-      </section>
+      {groups.map((g, k) => (
+        <React.Fragment key={g.sec.id}>
+          <Breaker section={g.sec} index={k} total={groups.length} seed={seed + k * 101} />
+          <CollageBlock items={g.items} seed={seed + k * 7919} cols={cols} open={open} />
+        </React.Fragment>
+      ))}
 
       <button className='cStamp' onClick={shuffle} aria-label='Shuffle the collage'>
         <svg viewBox='0 0 120 120' className='cStampRing' aria-hidden='true'>
