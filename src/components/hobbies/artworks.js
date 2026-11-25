@@ -21,9 +21,9 @@ import ravielFinal from '../../Assets/Images/Art/raviel-final.jpg';
 // `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
 // the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
 export const SECTIONS = [
+  { id: 'oc', title: 'OC', ring: 'ORIGINAL CHARACTERS', breaker: 'blinds' },
   { id: 'portraits', title: 'Portraits', ring: 'PORTRAITS', breaker: 'ticker' },
   { id: 'fanart', title: 'Fan Art', ring: 'FAN ART', breaker: 'ring' },
-  { id: 'oc', title: 'OC', ring: 'ORIGINAL CHARACTERS', breaker: 'blinds' },
 ];
 
 const artworks = [
