@@ -19,6 +19,8 @@ import selena from '../../Assets/Images/Art/selena.jpg';
 import ravielFinal from '../../Assets/Images/Art/raviel-final.jpg';
 import ravielSparkle from '../../Assets/Images/Art/raviel-sparkle.jpg';
 import fringe from '../../Assets/Images/Art/fringe.jpg';
+import doorman from '../../Assets/Images/Art/doorman.jpg';
+import undertaker from '../../Assets/Images/Art/undertaker.jpg';
 
 // `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
 // the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
@@ -33,7 +35,9 @@ const artworks = [
   { id: 'blue',   section: 'portraits', title: 'Blue',   medium: 'Digital portrait', note: 'Portrait on cobalt.',                                       w: 811,  h: 1154, src: blue,   bg: '#022a78', fg: '#e6ecff' },
   { id: 'fringe', section: 'portraits', title: 'Fringe', medium: 'Digital portrait', note: 'Long hair, a dark room.', w: 1581, h: 1491, src: fringe, bg: '#1a0f0f', fg: '#f3e6dc' },
   { id: 'matchstick', section: 'portraits', title: 'Matchstick', medium: 'Digital portrait', note: 'A lit match, head tipped back.', w: 820, h: 1154, src: matchstick, bg: '#04060c', fg: '#cfe0e6' },
-  { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
+  { id: 'doorman', section: 'fanart', title: 'The Doorman', medium: 'Fan art · Deadlock', note: 'Keys in hand, halo on.', w: 984, h: 1201, src: doorman, bg: '#0d1430', fg: '#e8c98a' },
+  { id: 'undertaker', section: 'fanart', title: 'Undertaker', medium: 'Fan art · Nightreign', note: 'Veiled, with her hammer.', w: 1273, h: 1800, src: undertaker, bg: '#100c18', fg: '#d9d0f0' },
+  { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art · Better Call Saul', note: 'Jimmy, in the red.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
   { id: 'raviel-final', section: 'oc', title: 'Raviel', medium: 'Final design', note: 'A butterfly, a black cat, a hand over one eye.', w: 676, h: 975, src: ravielFinal, bg: '#2b2628', fg: '#ece4e6' },
   { id: 'raviel-sparkle', section: 'oc', title: 'Raviel', medium: 'Character art', note: 'Sparkles and a spider pendant.', w: 1600, h: 1285, src: ravielSparkle, bg: '#f5ede2', fg: '#2a1a1a' },
   { id: 'raviel', section: 'oc',        title: 'Raviel', medium: 'Character art',    note: 'Cover study.',                                              w: 572,  h: 873,  src: raviel, bg: '#d9d3d2', fg: '#1d2320' },
