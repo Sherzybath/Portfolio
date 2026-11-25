@@ -26,29 +26,59 @@ const rngFrom = (seed) => {
 // wanders (a random walk with the odd fibre sticking out) instead of an even sawtooth. Along a
 // torn side the photo stops short of the paper, leaving an uneven white rim; the other sides are
 // clean scissor cuts with no rim. Returns the clip-paths for the paper and for the photo on it.
-const walk = (rng, amp) => {
+// Each tear gets its own character so no two look alike: how deep it bites (amp), how jittery
+// it is, how fine its steps are, a slow slant/curve across the side, and how often a fibre sticks out.
+const walk = (rng, amp, ch) => {
   const out = [];
-  let v = rng() * amp;
-  for (let t = 0; t <= 100; t += 0.7 + rng() * 1.1) {
-    v += (rng() - 0.5) * amp * 0.5;
+  let v = rng() * amp * 0.4;
+  for (let t = 0; t <= 100; t += ch.step * (0.5 + rng())) {
+    v += (rng() - 0.5) * amp * ch.jitter;
     v = Math.max(0, Math.min(amp, v));
-    out.push([t, v + (rng() < 0.08 ? rng() * amp * 0.5 : 0)]);
+    const drift = ch.slope * (t / 100) + ch.curve * Math.sin((t / 100) * Math.PI * ch.waves + ch.phase);
+    const fibre = rng() < ch.fibres ? rng() * amp * 0.45 : 0;
+    out.push([t, Math.max(0, Math.min(amp * 1.4, v * 0.7 + drift + fibre))]);
   }
-  out.push([100, v]);
+  const last = out[out.length - 1];
+  if (last[0] < 100) out.push([100, last[1]]);
   return out;
 };
+
+const tearCharacter = (rng) => ({
+  step: 0.5 + rng() * 1.6,
+  jitter: 0.25 + rng() * 0.5,
+  slope: (rng() - 0.3) * 3,
+  curve: rng() * 1.6,
+  waves: 0.5 + rng() * 1.5,
+  phase: rng() * Math.PI * 2,
+  fibres: 0.02 + rng() * 0.1,
+});
 
 const tornClips = (rng) => {
   // which sides are torn: 0 top, 1 right, 2 bottom, 3 left
   const first = Math.floor(rng() * 4);
   const torn = [false, false, false, false];
   torn[first] = true;
-  if (rng() < 0.55) torn[(first + (rng() < 0.5 ? 1 : 3)) % 4] = true;
+  if (rng() < 0.5) torn[(first + (rng() < 0.5 ? 1 : 3)) % 4] = true;
 
-  const paperEdge = torn.map((t) => (t ? walk(rng, 3 + rng() * 2.5) : [[0, 0], [100, 0]]));
-  const rim = torn.map(() => 1.4 + rng() * 1.6);
-  const photoEdge = torn.map((t, s) =>
-    t ? walk(rng, 1.6).map(([u, o]) => [u, rim[s] + o + paperEdgeAt(paperEdge[s], u)]) : [[0, 0], [100, 0]]);
+  const paperEdge = torn.map((t) => (t ? walk(rng, 2.5 + rng() * 3.5, tearCharacter(rng)) : null));
+  const rim = torn.map(() => 1.2 + rng() * 2);
+  const photoEdge = torn.map((t, s) => (t
+    ? walk(rng, 1.4 + rng() * 0.8, tearCharacter(rng)).map(([u, o]) => [u, rim[s] + o + paperEdgeAt(paperEdge[s], u)])
+    : null));
+
+  // Clean (scissor-cut) sides start and end exactly where the neighbouring tear meets the corner,
+  // so there is no little spike at the corner. Corners: side 0 top (u: left->right), 1 right
+  // (u: top->bottom), 2 bottom (u: left->right), 3 left (u: top->bottom).
+  const at = (edges, side, u) => (edges[side] ? paperEdgeAt(edges[side], u) : 0);
+  const fillClean = (edges) => {
+    const trims = [
+      [at(edges, 3, 0), at(edges, 1, 0)], // top: from left side at its top, to right side at its top
+      [at(edges, 0, 100), at(edges, 2, 100)], // right: from top's right end, to bottom's right end
+      [at(edges, 3, 100), at(edges, 1, 100)], // bottom: from left side's bottom, to right side's bottom
+      [at(edges, 0, 0), at(edges, 2, 0)], // left: from top's left end, to bottom's left end
+    ];
+    return edges.map((e, k) => e || [[trims[k][0], 0], [100 - trims[k][1], 0]]);
+  };
 
   const toPoly = (edges) => {
     const pts = [];
@@ -58,7 +88,7 @@ const tornClips = (rng) => {
     edges[3].slice().reverse().forEach(([u, o]) => pts.push([o, u])); // left, bottom to top
     return `polygon(${pts.map(([a, b]) => `${a.toFixed(2)}% ${b.toFixed(2)}%`).join(',')})`;
   };
-  return { paper: toPoly(paperEdge), photo: toPoly(photoEdge) };
+  return { paper: toPoly(fillClean(paperEdge)), photo: toPoly(fillClean(photoEdge)) };
 };
 
 // How far in the paper's torn edge is at position u along a side (so the photo follows the tear).
