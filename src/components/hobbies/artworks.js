@@ -33,7 +33,7 @@ export const SECTIONS = [
 const artworks = [
   { id: 'bloom',  section: 'portraits', title: 'Bloom',  medium: 'Digital portrait', note: 'Lilies over one eye.',                                      w: 780,  h: 834,  src: bloom,  bg: '#070707', fg: '#f0d4da' },
   { id: 'blue',   section: 'portraits', title: 'Blue',   medium: 'Digital portrait', note: 'Portrait on cobalt.',                                       w: 811,  h: 1154, src: blue,   bg: '#022a78', fg: '#e6ecff' },
-  { id: 'fringe', section: 'portraits', title: 'Fringe', medium: 'Digital portrait', note: 'Long hair, a dark room.', w: 1581, h: 1491, src: fringe, bg: '#1a0f0f', fg: '#f3e6dc' },
+  { id: 'fringe', section: 'portraits', frame: 'polaroid', title: 'Fringe', medium: 'Digital portrait', note: 'Long hair, a dark room.', w: 1581, h: 1491, src: fringe, bg: '#1a0f0f', fg: '#f3e6dc' },
   { id: 'matchstick', section: 'portraits', title: 'Matchstick', medium: 'Digital portrait', note: 'A lit match, head tipped back.', w: 820, h: 1154, src: matchstick, bg: '#04060c', fg: '#cfe0e6' },
   { id: 'doorman', section: 'fanart', title: 'The Doorman', medium: 'Fan art · Deadlock', note: 'Keys in hand, halo on.', w: 984, h: 1201, src: doorman, bg: '#0d1430', fg: '#e8c98a' },
   { id: 'undertaker', section: 'fanart', title: 'Undertaker', medium: 'Fan art · Nightreign', note: 'Veiled, with her hammer.', w: 1273, h: 1800, src: undertaker, bg: '#100c18', fg: '#d9d0f0' },

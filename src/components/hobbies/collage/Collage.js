@@ -37,7 +37,8 @@ function buildCollage(items, seed, cols) {
     const wide = ratio > 1.1;
     const w = phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6);
     const r = rng();
-    const frame = r < 0.4 ? 'polaroid' : r < 0.72 ? 'tape' : 'print';
+    // `frame` in artworks.js ('polaroid' | 'tape' | 'print') pins a piece's frame; otherwise it's random
+    const frame = a.frame || (r < 0.4 ? 'polaroid' : r < 0.72 ? 'tape' : 'print');
     const extra = frame === 'polaroid' ? w * 0.22 : (phone ? 9 : 4.5); // strip, or label below
     const h = w / ratio + extra;
     const c = heights.indexOf(Math.min(...heights));
