@@ -20,6 +20,13 @@
   font-family: Blanquotey;
   src: url("./Assets/Fonts/Blanquotey.ttf");
 }
+/* Homemade Apple (cursive handwriting, Apache License 2.0, see Assets/Fonts/HomemadeApple/LICENSE.txt).
+   Latin-only subset. Used for the titles written on the /hobbies polaroids. */
+@font-face {
+  font-family: HomemadeApple;
+  src: url("./Assets/Fonts/HomemadeApple/HomemadeApple.woff2") format("woff2");
+  font-display: swap;
+}
 
 @font-face {
   font-family: NeueMontreal;
@@ -1980,9 +1987,11 @@ body{
 /* explicit colours: the print is always white, whatever the page theme is */
 .Gallery .GalleryMasonry .polaroidStrip .name{
   grid-column: 1;
-  font-family: Blanquotey, 'Segoe Print', 'Bradley Hand', cursive;
-  font-size: max(20px, 1.9vw);
-  line-height: 1;
+  font-family: HomemadeApple, 'Segoe Script', 'Brush Script MT', cursive;
+  font-weight: normal;
+  font-size: max(19px, 1.75vw);
+  line-height: 1.5; /* the script's tall loops need room */
+  padding-top: 0.3vw;
   color: #23211e;
   transform: rotate(-1.5deg);
   transform-origin: left bottom;
@@ -2092,7 +2101,7 @@ body{
   .stripTrack{ padding: 0 20vw 0 6vw; gap: 8vw; }
   .GalleryMasonry{ padding: 3vh 4vw 14vh; gap: 5vw; }
   .GalleryMasonry .polaroidStrip{ min-height: 13vw; padding: 3vw 0.5vw 3.4vw; }
-  .Gallery .GalleryMasonry .polaroidStrip .name{ font-size: 5vw; }
+  .Gallery .GalleryMasonry .polaroidStrip .name{ font-size: 4.2vw; }
   .GalleryViewer{ grid-template-columns: 1fr; padding: 2vh 4vw 14vh; }
   .viewerSheet{ grid-template-columns: repeat(5, minmax(0, 1fr)); order: 2; }
   .viewerSheet button{ height: 15vw; }

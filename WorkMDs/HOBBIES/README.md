@@ -51,7 +51,7 @@ The six layouts live in `Layouts.js` (one component each, same props). Shared pi
 | `wall` | Justified rows, true shapes, click opens the lightbox |
 | `index` | Huge stacked titles, hover floats the piece by the cursor |
 | `strip` | Sticky section; scrolling slides a row of pieces sideways |
-| `masonry` | **Kal's pick (2026-11-25), now the default.** Polaroid prints in three balanced columns (two on phones): off-white frame, title in Blanquotey + medium + number written in the bottom strip, fixed small tilts that straighten on hover. Columns are filled shortest-first and then evened by swapping prints (`MasonryLayout` in `Layouts.js`) |
+| `masonry` | **Kal's pick (2026-11-25), now the default.** Polaroid prints in three balanced columns (two on phones): off-white frame, title in the cursive font Homemade Apple (`src/Assets/Fonts/HomemadeApple/`, Apache 2.0, Latin subset; alternatives Kal saw: Dancing Script, Allura) + medium + number written in the bottom strip, fixed small tilts that straighten on hover. Columns are filled shortest-first and then evened by swapping prints (`MasonryLayout` in `Layouts.js`) |
 | `viewer` | Contact sheet on the left, one big piece on the right, arrow keys step |
 
 **When a layout is picked:** set `DEFAULT_LAYOUT` to it, set `LAYOUT_PICKER` and
