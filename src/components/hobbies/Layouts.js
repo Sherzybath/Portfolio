@@ -348,6 +348,7 @@ export const ViewerLayout = ({ items, onTheme, selectedId, setSelectedId }) => {
 };
 
 export const LAYOUTS = [
+  { id: 'collage', label: 'Collage', hint: 'Grit-style scrapbook, shuffles' },
   { id: 'scroll', label: 'Scroll', hint: 'One piece per screen' },
   { id: 'wall', label: 'Wall', hint: 'Justified rows' },
   { id: 'index', label: 'Index', hint: 'Giant titles, hover preview' },

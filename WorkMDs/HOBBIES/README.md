@@ -47,6 +47,7 @@ The six layouts live in `Layouts.js` (one component each, same props). Shared pi
 
 | Layout | What it is |
 | --- | --- |
+| `collage` | **Rough concept, now the default (2026-11-25), inspired by grit.pictures.** Code in `hobbies/collage/`. A seeded random scrapbook: each piece is torn paper, a polaroid or a taped print, tilted and overlapping, with SVG ink doodles (`doodles.js`, swap for Kal's own) and handwritten notes in the gaps, a drifting dot-and-line canvas behind (`Constellation.js`), a ransom-note title, and everything bobbing slowly (`.cFloat`). The spinning CLICK ME stamp reshuffles (new seed). Art in colour, everything else black and white |
 | `scroll` | One piece per screen, left numbered index, colours follow the piece in view |
 | `wall` | Justified rows, true shapes, click opens the lightbox |
 | `index` | Huge stacked titles, hover floats the piece by the cursor |

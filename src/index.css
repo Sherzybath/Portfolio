@@ -2111,3 +2111,103 @@ body{
   .LayoutPicker button{ font-size: 11.5px; padding: 6px 8px; }
   .LayoutPicker button .num{ display: none; }
 }
+
+/* 7. Collage (Grit Pictures-inspired, rough concept) */
+.Gallery.layout-collage{ background: #050505; }
+.Gallery.layout-collage > header,
+.Gallery.layout-collage > footer{ position: relative; z-index: 1; }
+.cConstellation{ position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* ransom-note title: every letter cut from a different "magazine" */
+.GalleryTitle.ransom{ transform: rotate(-2deg); gap: 0.6vw; font-size: 9.5vw; align-items: center; }
+.GalleryTitle.ransom .GalleryTitleClip{ overflow: visible; padding: 0; }
+.GalleryTitle.ransom .GalleryTitleClip > span{ display: inline-block; padding: 0.1em 0.16em; line-height: 1; box-shadow: 0 0.4vw 1vw rgba(0, 0, 0, 0.6); }
+.Gallery .GalleryTitle .r1{ font-family: Canopee; background: #f2efe8; color: #111; transform: rotate(-6deg); }
+.Gallery .GalleryTitle .r2{ font-family: NeueMontreal; font-weight: 700; background: #111; color: #f2efe8; border: 2px solid #f2efe8; transform: rotate(4deg) translateY(0.12em); font-size: 0.8em; }
+.Gallery .GalleryTitle .r3{ font-family: HomemadeApple; background: transparent; color: #f2efe8; box-shadow: none; font-size: 0.72em; transform: rotate(-3deg); }
+.Gallery .GalleryTitle .r4{ font-family: Alliance; background: #d8d4cb; color: #1a1a1a; transform: rotate(5deg) translateY(-0.08em); font-size: 0.86em; }
+.Gallery .GalleryTitle .r5{ font-family: Canopee; background: #e8e2d9; color: #000; transform: rotate(-4deg) scaleY(1.2); }
+.Gallery .GalleryTitle .r6{ font-family: Sohne, Apercu; background: #fff; color: #111; text-decoration: underline; transform: rotate(7deg); font-size: 0.78em; }
+.Gallery .GalleryTitle .r7{ font-family: NeueMontreal; font-weight: 700; font-style: italic; background: transparent; color: #f2efe8; border: 3px dashed #f2efe8; transform: rotate(-5deg); font-size: 0.85em; }
+
+.GalleryCollage{ position: relative; z-index: 1; width: 100%; margin-top: 2vw; }
+.cPiece{ position: absolute; }
+.cPiece:hover{ z-index: 40 !important; }
+.cHit{ all: unset; cursor: zoom-in; display: block; width: 100%; }
+.cHit:focus-visible{ outline: 2px solid #f2efe8; outline-offset: 6px; }
+
+/* slow bob, each element on its own timing (set inline) */
+.cFloat{ animation: cBob var(--float-dur, 8s) ease-in-out var(--float-delay, 0s) infinite alternate; will-change: transform; }
+@keyframes cBob{
+  from{ transform: translateY(calc(var(--float-dist, 0.8vw) * -1)); }
+  to{ transform: translateY(var(--float-dist, 0.8vw)); }
+}
+
+/* torn paper */
+.cTorn{ display: block; filter: drop-shadow(0 0.6vw 1.1vw rgba(0, 0, 0, 0.7)); }
+.cPaper{ display: block; background: #eeebe4; padding: 2.8%; }
+.cInner{ display: block; }
+
+/* polaroid */
+.cPolaroid{ display: block; background: #f2f0eb; padding: 5.5% 5.5% 0; border-radius: 2px; box-shadow: 0 0.9vw 2vw rgba(0, 0, 0, 0.6); }
+.cStrip{ display: flex; justify-content: space-between; align-items: flex-end; gap: 0.6vw; padding: 0.9vw 0.2vw 1.2vw; }
+.Gallery .cStrip b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(14px, 1.3vw); line-height: 1.5; color: #23211e; }
+.Gallery .cStrip small{ font-size: max(10px, 0.62vw); color: #8a857c; letter-spacing: 0.1em; }
+
+/* taped print */
+.cTaped{ display: block; position: relative; background: #fbfaf7; padding: 3.2%; box-shadow: 0 0.9vw 2vw rgba(0, 0, 0, 0.6); }
+.cTape{
+  position: absolute;
+  top: -1.1vw;
+  width: 34%;
+  height: 2.3vw;
+  background: rgba(226, 220, 200, 0.78);
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 100% 0, 96% 14%, 100% 30%, 95% 48%, 100% 66%, 96% 84%, 100% 100%, 0 100%, 5% 82%, 0 64%, 4% 46%, 0 28%);
+  z-index: 2;
+}
+.cTape.left{ left: -6%; transform: rotate(-26deg); }
+.cTape.right{ right: -6%; transform: rotate(23deg); }
+
+/* handwritten label under torn and taped pieces */
+.cLabel{ display: flex; flex-direction: column; gap: 0.1vw; margin-top: 0.8vw; padding-left: 5%; transform: rotate(-2.5deg); transform-origin: left top; }
+.Gallery .cLabel b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(14px, 1.25vw); line-height: 1.5; color: #f2efe8; }
+.Gallery .cLabel small{ font-size: max(10px, 0.6vw); letter-spacing: 0.16em; text-transform: uppercase; color: #9b968d; }
+
+/* doodles and notes in the gaps */
+.cDoodleWrap{ position: absolute; z-index: 1; pointer-events: none; }
+.Gallery .cDoodleWrap, .Gallery .cDoodleWrap *{ color: #ece8e1; }
+.cDoodleWrap{ opacity: 0.8; }
+.cDoodle{ display: block; width: 100%; height: auto; }
+.cNote{ position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; }
+.Gallery .cNote{ font-family: HomemadeApple, cursive; font-size: max(13px, 1.05vw); color: #cfcac1; }
+
+/* spinning CLICK ME stamp = shuffle */
+.cStamp{
+  all: unset;
+  position: fixed;
+  right: max(16px, 2.5vw);
+  bottom: 12vh;
+  z-index: 35;
+  width: max(96px, 8.5vw);
+  aspect-ratio: 1;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cStamp:hover{ transform: scale(1.08) rotate(-6deg); }
+.cStamp:active{ transform: scale(0.95); }
+.cStamp:focus-visible{ outline: 2px solid #f2efe8; outline-offset: 4px; border-radius: 50%; }
+.cStampRing{ position: absolute; inset: 0; width: 100%; height: 100%; animation: cSpin 14s linear infinite; }
+.cStampRing text{ fill: #f2efe8; font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.4px; }
+.cStampCore{ position: absolute; inset: 22%; border-radius: 50%; background: #f2efe8; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 0.95; }
+.Gallery .cStampCore b{ font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: max(13px, 1.05vw); color: #0a0a0a; text-align: center; letter-spacing: 0.02em; }
+.Gallery .cStampCore i{ font-style: normal; font-size: max(14px, 1.2vw); color: #0a0a0a; }
+@keyframes cSpin{ to{ transform: rotate(360deg); } }
+
+@media (max-width: 700px){
+  .GalleryTitle.ransom{ font-size: 13vw; }
+  .cTape{ height: 5vw; top: -2.4vw; }
+  .cStamp{ bottom: 10vh; width: 84px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cFloat, .cStampRing{ animation: none; }
+}

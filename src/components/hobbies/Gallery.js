@@ -7,6 +7,7 @@ import Lightbox from './Lightbox';
 import artworks from './artworks';
 import placeholders from './placeholders';
 import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLayout, ViewerLayout } from './Layouts';
+import CollageLayout from './collage/Collage';
 
 // /hobbies: the art gallery.
 // PREVIEW MODE: while Kal picks a layout, the page shows all six layouts (switch at the bottom,
@@ -15,7 +16,7 @@ import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLay
 // set DEFAULT_LAYOUT, and drop the placeholders (USE_PLACEHOLDERS = false).
 const LAYOUT_PICKER = true;
 const USE_PLACEHOLDERS = true;
-const DEFAULT_LAYOUT = 'masonry';
+const DEFAULT_LAYOUT = 'collage';
 
 const INTRO = { bg: '#1a1a1a', fg: '#e8e2d9' };
 const pad = (n) => String(n).padStart(2, '0');
@@ -34,7 +35,10 @@ function buildItems() {
   return out.concat(real, fake);
 }
 const ITEMS = buildItems();
-const VIEWS = { scroll: ScrollLayout, wall: WallLayout, index: IndexLayout, strip: StripLayout, masonry: MasonryLayout, viewer: ViewerLayout };
+const VIEWS = { collage: CollageLayout, scroll: ScrollLayout, wall: WallLayout, index: IndexLayout, strip: StripLayout, masonry: MasonryLayout, viewer: ViewerLayout };
+
+// Ransom-note letters for the collage title: each letter cut from a different 'magazine'.
+const RANSOM = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'];
 
 function Gallery() {
   const boardRef = useRef(null);
@@ -48,6 +52,8 @@ function Gallery() {
   const [openId, setOpenId] = useState(null);
   const [selectedId, setSelectedId] = useState(ITEMS[0].id);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [seed, setSeed] = useState(20261125); // collage arrangement; SHUFFLE picks a new one
+  const shuffle = useCallback(() => setSeed(Math.floor(Math.random() * 1e9)), []);
 
   // Fade the page colours to a piece (or back to the intro colours).
   const onTheme = useCallback((item) => {
@@ -102,10 +108,10 @@ function Gallery() {
       />
 
       <header ref={heroRef} className={shortHero ? 'GalleryHero short' : 'GalleryHero'}>
-        <h1 className='GalleryTitle' aria-label='Gallery'>
+        <h1 className={layout === 'collage' ? 'GalleryTitle ransom' : 'GalleryTitle'} aria-label='Gallery'>
           {'GALLERY'.split('').map((c, i) => (
             <span key={i} className='GalleryTitleClip'>
-              <span ref={(el) => (titleRef.current[i] = el)}>{c}</span>
+              <span ref={(el) => (titleRef.current[i] = el)} className={layout === 'collage' ? RANSOM[i] : undefined}>{c}</span>
             </span>
           ))}
         </h1>
@@ -121,6 +127,8 @@ function Gallery() {
         currentId={currentId}
         selectedId={selectedId}
         setSelectedId={setSelectedId}
+        seed={seed}
+        shuffle={shuffle}
       />
 
       <footer className='GalleryEnd'>
