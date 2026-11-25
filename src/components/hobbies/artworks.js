@@ -32,7 +32,7 @@ const artworks = [
   { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
   { id: 'raviel', section: 'oc',        title: 'Raviel', medium: 'Character art',    note: 'Cover study.',                                              w: 572,  h: 873,  src: raviel, bg: '#d9d3d2', fg: '#1d2320' },
   { id: 'aarkein', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Looking over his shades.', w: 432, h: 516, src: aarkeinShades, bg: '#e6e6e6', fg: '#1a1a1a' },
-  { id: 'aarkein-raviel', section: 'oc', title: 'Aarkein & Raviel', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
+  { id: 'aarkein-flowers', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
   { id: 'raviel-mirror', section: 'oc', title: 'Raviel', medium: 'Digital painting', note: 'At the mirror.', w: 1266, h: 709, src: ravielMirror, bg: '#1b2838', fg: '#dde6ee' },
   { id: 'aarkein-scar', section: 'oc', title: 'Aarkein', medium: 'Character sketch', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
   { id: 'selena', section: 'oc', title: 'Selena', medium: 'Digital painting', note: 'Under the red lilies.', w: 543, h: 868, src: selena, bg: '#3e4f34', fg: '#f2e6e6' },
