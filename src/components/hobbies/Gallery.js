@@ -74,7 +74,8 @@ function Gallery() {
 
   // Collage title: every so often one or two random letters act up, on a random timer so it never
   // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), a
-  // Canopee letter turns into the cursive one for a moment (the cursive L turns Canopee instead),
+  // Canopee letter turns into the cursive one for a moment (the cursive L turns Canopee instead)
+  // inside a box frozen at its size so nothing shifts,
   // the box inverts black/white, or the letter twitches.
   useEffect(() => {
     if (layout !== 'collage') return undefined;
@@ -85,10 +86,20 @@ function Gallery() {
     const busy = new WeakSet();
     const letterBoxes = titleRef.current; // the same array object for the page's lifetime
     // Put a letter back exactly as the CSS draws it.
+    const lock = (box) => {
+      box.style.width = `${box.offsetWidth}px`; // offsetWidth/Height ignore the box's rotation
+      box.style.height = `${box.offsetHeight}px`;
+      box.classList.add('gx-lock');
+    };
     const reset = (letter) => {
       ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight'].forEach((k) => { letter.style[k] = ''; });
       letter.classList.remove('twitch');
-      letter.closest('.GalleryTitleClip > span')?.classList.remove('gx-drop', 'gx-invert');
+      const box = letter.closest('.GalleryTitleClip > span');
+      if (box) {
+        box.classList.remove('gx-drop', 'gx-invert', 'gx-lock');
+        box.style.width = '';
+        box.style.height = '';
+      }
     };
     const tick = () => {
       const boxes = titleRef.current.filter(Boolean);
@@ -102,9 +113,12 @@ function Gallery() {
         if (fx === 'font') {
           const isCursive = box.classList.contains('r3');
           // The cursive face is much wider and taller per em, so it's drawn smaller to fit the box.
+          // Freeze the box at its current size first, so the swapped letter (a different width)
+          // doesn't resize the box and shove the neighbouring letters around.
+          lock(box);
           Object.assign(letter.style, isCursive
-            ? { fontFamily: 'Canopee', fontWeight: '400', fontSize: '1.22em', lineHeight: '0.82' }
-            : { fontFamily: 'DancingScript, cursive', fontWeight: '700', fontSize: '0.82em', lineHeight: '1' });
+            ? { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82' }
+            : { fontFamily: 'HomemadeApple, cursive', fontSize: '0.5em', lineHeight: '1.64' });
           later(() => { reset(letter); busy.delete(box); }, 350 + Math.random() * 900);
         } else if (fx === 'twitch') {
           letter.classList.add('twitch');
