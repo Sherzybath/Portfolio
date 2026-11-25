@@ -2122,13 +2122,14 @@ body{
 .GalleryTitle.ransom{ transform: rotate(-2deg); gap: 0.45vw; font-size: 11.5vw; align-items: center; line-height: 0.82; }
 .GalleryTitle.ransom .GalleryTitleClip{ overflow: visible; padding: 0; }
 .GalleryTitle.ransom .GalleryTitleClip > span{ display: inline-block; padding: 0.04em 0.07em 0.02em; line-height: 0.82; box-shadow: 0 0.4vw 1vw rgba(0, 0, 0, 0.6); }
-.Gallery .GalleryTitle .r1{ font-family: NeueMontreal; font-weight: 700; background: #f2efe8; color: #111; transform: rotate(-6deg); font-size: 0.92em; }
-.Gallery .GalleryTitle .r2{ font-family: NeueMontreal; font-weight: 700; background: #111; color: #f2efe8; border: 2px solid #f2efe8; transform: rotate(4deg) translateY(0.12em); font-size: 0.8em; }
-.Gallery .GalleryTitle .r3{ font-family: Sohne, Apercu; background: #2c2b29; color: #f2efe8; transform: rotate(-3deg) translateY(0.1em); font-size: 0.74em; }
-.Gallery .GalleryTitle .r4{ font-family: Alliance; background: #d8d4cb; color: #1a1a1a; transform: rotate(5deg) translateY(-0.08em); font-size: 0.86em; }
-.Gallery .GalleryTitle .r5{ font-family: Canopee; background: #e8e2d9; color: #000; transform: rotate(-4deg) scaleY(1.2); }
-.Gallery .GalleryTitle .r6{ font-family: Sohne, Apercu; background: #fff; color: #111; text-decoration: underline; transform: rotate(7deg); font-size: 0.78em; }
-.Gallery .GalleryTitle .r7{ font-family: NeueMontreal; font-weight: 700; font-style: italic; background: transparent; color: #f2efe8; border: 3px dashed #f2efe8; transform: rotate(-5deg); font-size: 0.85em; }
+.GalleryTitle.ransom .GalleryTitleClip > span{ font-family: Canopee; font-weight: 400; font-style: normal; }
+.Gallery .GalleryTitle .r1{ background: #f2efe8; color: #111; transform: rotate(-6deg); }
+.Gallery .GalleryTitle .r2{ background: #111; color: #f2efe8; border: 2px solid #f2efe8; transform: rotate(4deg) translateY(0.1em); font-size: 0.82em; }
+.Gallery .GalleryTitle .r3{ background: #2c2b29; color: #f2efe8; transform: rotate(-3deg) translateY(0.08em); font-size: 0.76em; }
+.Gallery .GalleryTitle .r4{ background: #d8d4cb; color: #1a1a1a; transform: rotate(5deg) translateY(-0.06em) scaleY(1.15); font-size: 0.9em; }
+.Gallery .GalleryTitle .r5{ background: #e8e2d9; color: #000; transform: rotate(-4deg) scaleY(1.25); }
+.Gallery .GalleryTitle .r6{ background: #fff; color: #111; text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.06em; transform: rotate(7deg); font-size: 0.8em; }
+.Gallery .GalleryTitle .r7{ background: transparent; color: #f2efe8; border: 3px dashed #f2efe8; transform: rotate(-5deg) skewX(-6deg); font-size: 0.88em; }
 
 .GalleryCollage{ position: relative; z-index: 1; width: 100%; margin-top: 2vw; }
 .cPiece{ position: absolute; }
@@ -2143,10 +2144,8 @@ body{
   to{ transform: translateY(var(--float-dist, 0.8vw)); }
 }
 
-/* torn paper */
-.cTorn{ display: block; filter: drop-shadow(0 0.6vw 1.1vw rgba(0, 0, 0, 0.7)); }
-.cPaper{ display: block; background: #efece4; background-image: radial-gradient(ellipse at 30% 20%, #f8f6f1, transparent 60%), linear-gradient(170deg, #f3f0ea, #e2ded4); }
-.cInner{ display: block; position: relative; }
+/* clean cut-out print */
+.cPrint{ display: block; position: relative; box-shadow: 0 0.2vw 0.3vw rgba(0, 0, 0, 0.5), 0 1vw 2.2vw rgba(0, 0, 0, 0.7); }
 .cPhoto{ display: block; position: relative; }
 .cCrease{
   position: absolute; inset: 0; pointer-events: none;

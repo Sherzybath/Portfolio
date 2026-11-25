@@ -74,18 +74,12 @@ function Gallery() {
 
   // Collage title: every so often one or two random letters act up, on a random timer so it never
   // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), the
-  // letter swaps to another "magazine" font, the box inverts black/white, or the letter twitches.
+  // Canopee letter is stretched/squashed/slanted for a moment, the box inverts black/white, or the
+  // letter twitches. All letters stay in Canopee (the Rilli title font).
   useEffect(() => {
     if (layout !== 'collage') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const FONTS = [
-      { fontFamily: 'Canopee', fontWeight: 400, fontStyle: 'normal' },
-      { fontFamily: 'NeueMontreal', fontWeight: 700, fontStyle: 'normal' },
-      { fontFamily: 'NeueMontreal', fontWeight: 400, fontStyle: 'italic' },
-      { fontFamily: 'Sohne, Apercu', fontWeight: 400, fontStyle: 'normal' },
-      { fontFamily: 'Alliance', fontWeight: 400, fontStyle: 'normal' },
-      { fontFamily: 'Apercu', fontWeight: 400, fontStyle: 'normal' },
-    ];
+    const STRETCHES = ['scaleY(1.45)', 'scaleX(1.35)', 'scaleY(0.72) scaleX(1.25)', 'skewX(-14deg)', 'skewX(12deg) scaleY(1.15)', 'scaleX(0.75) scaleY(1.3)'];
     const effects = ['drop', 'drop', 'font', 'font', 'font', 'invert', 'twitch', 'twitch'];
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
@@ -100,9 +94,8 @@ function Gallery() {
         busy.add(box);
         const fx = effects[Math.floor(Math.random() * effects.length)];
         if (fx === 'font') {
-          const f = FONTS[Math.floor(Math.random() * FONTS.length)];
-          Object.assign(letter.style, f);
-          later(() => { letter.style.fontFamily = ''; letter.style.fontWeight = ''; letter.style.fontStyle = ''; busy.delete(box); }, 350 + Math.random() * 900);
+          letter.style.transform = STRETCHES[Math.floor(Math.random() * STRETCHES.length)];
+          later(() => { letter.style.transform = ''; busy.delete(box); }, 350 + Math.random() * 900);
         } else if (fx === 'twitch') {
           letter.classList.add('twitch');
           later(() => { letter.classList.remove('twitch'); busy.delete(box); }, 360);
