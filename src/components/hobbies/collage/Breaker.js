@@ -54,6 +54,27 @@ function buildCutouts(seed, { w: W, h: H }) {
   const cueW = (cueFont * 9.5 + 1.5 * vw) / vw + 1.5; // "KEEP SCROLLING →" + its gap, in vw
   const sideW = ringEdge - 1.5; // usable width of each side area, in vw (from 1vw to the ring)
   const wordCharVw = (Math.max(24, 2.7 * vw) * 0.62) / vw;
+  // Cut-outs also must not overlap EACH OTHER at any point while scrolling. They drift at
+  // different speeds, so each candidate is checked against every placed one along the whole
+  // scroll (sampled), using padded boxes that cover their rotation; on a clash it's re-rolled,
+  // and after 60 tries it's left out.
+  const BH = 125; // breaker height in vh (.cBreaker)
+  const vhPerVw = W / H; // 1vw expressed in vh
+  const wordHvw = (Math.max(24, 2.7 * vw) * 1.05) / vw; // word scrap height in vw
+  const placed = [];
+  const SAMPLES = [0, 0.2, 0.4, 0.5, 0.6, 0.8, 1];
+  const boxAt = (c, v) => {
+    // in vw units for both axes; padded ~25% for rotation/spin
+    const top = (c.y / 100) * BH / vhPerVw + ((0.5 - v) * 2 * c.drift) / vhPerVw;
+    const padW = c.w * 0.25 + 0.8;
+    const padH = c.h * 0.25 + 0.8;
+    return [c.x - padW / 2, top - padH / 2, c.x + c.w + padW / 2, top + c.h + padH / 2];
+  };
+  const clash = (a) => placed.some((b) => SAMPLES.some((v) => {
+    const A = boxAt(a, v);
+    const B = boxAt(b, v);
+    return A[0] < B[2] && A[2] > B[0] && A[1] < B[3] && A[3] > B[1];
+  }));
   const out = [];
   [true, false].forEach((left) => {
     for (let j = 0; j < 9; j += 1) {
@@ -61,34 +82,44 @@ function buildCutouts(seed, { w: W, h: H }) {
       const kind = r < 0.25 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
       const word = WORDS[Math.floor(rng() * WORDS.length)];
       const size = kind === 'word' ? 0 : 3.5 + rng() * 4;
-      const w = kind === 'word' ? 1.2 + word.length * wordCharVw : size * 1.15; // a bit extra for rotation
+      const w = kind === 'word' ? 1.2 + word.length * wordCharVw : size * 1.15;
+      const h = kind === 'word' ? wordHvw : size * 1.15;
       const col = j % 3;
       const row = Math.floor(j / 3);
-      const room = Math.max(0, sideW - w);
-      const t = (col + 0.15 + rng() * 0.7) / 3; // spread over the side area
-      const off = 1 + t * room; // distance from the outer screen edge, in vw
-      const x = left ? off : 100 - off - w;
-      // a little extra margin: cut-outs rotate and drift sideways-ish as they spin
-      const inCueColumn = left ? x + w > ringEdge - cueW - 3 : x < 100 - ringEdge + cueW + 3;
-      let y;
-      let drift;
-      if (inCueColumn) {
-        y = row === 0 ? 3 + rng() * 20 : row === 2 ? 76 + rng() * 18 : (rng() < 0.5 ? 6 + rng() * 16 : 78 + rng() * 14);
-        drift = 6 + rng() * 8;
-      } else {
-        y = row * 31 + 4 + rng() * 25;
-        drift = 14 + rng() * 30;
+      const EYES_W = 12; // the floating iris columns take the outer ~3-11vw on each side
+      const room = Math.max(0, sideW - w - (EYES_W - 1));
+      let cand = null;
+      for (let tries = 0; tries < 60 && !cand; tries += 1) {
+        const loose = tries > 12; // after a few tries, anywhere in the side area
+        const t = loose ? rng() : (col + 0.15 + rng() * 0.7) / 3;
+        const off = EYES_W + t * room;
+        const x = left ? off : 100 - off - w;
+        // a little extra margin: cut-outs rotate and drift sideways-ish as they spin
+        const inCueColumn = left ? x + w > ringEdge - cueW - 3 : x < 100 - ringEdge + cueW + 3;
+        let y;
+        let drift;
+        if (inCueColumn) {
+          y = rng() < 0.5 ? 3 + rng() * 20 : 76 + rng() * 18;
+          drift = 6 + rng() * 8;
+        } else {
+          y = loose ? 3 + rng() * 90 : row * 31 + 4 + rng() * 25;
+          drift = 10 + rng() * 18;
+        }
+        const c = { x, y, w, h, drift };
+        if (!clash(c)) cand = c;
       }
+      if (!cand) continue;
+      placed.push(cand);
       out.push({
         kind,
         doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
         word,
-        x,
-        y, // % of the breaker's height
+        x: cand.x,
+        y: cand.y, // % of the breaker's height
         size,
-        rot: (rng() - 0.5) * 40,
-        spin: (rng() - 0.5) * 50, // extra turn across the whole scroll
-        drift, // vh travelled across the whole scroll: different speeds = depth
+        rot: (rng() - 0.5) * 30,
+        spin: (rng() - 0.5) * 40, // extra turn across the whole scroll
+        drift: cand.drift, // vh travelled across the whole scroll: different speeds = depth
         front: rng() < 0.35,
       });
     }
