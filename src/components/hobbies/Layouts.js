@@ -210,18 +210,102 @@ export const StripLayout = ({ items, onTheme, open }) => {
   );
 };
 
-/* 5. MASONRY: three loose columns with small captions, click to open. */
-export const MasonryLayout = ({ items, onTheme, open }) => (
-  <section className='GalleryMasonry' onMouseLeave={() => onTheme(null)}>
-    {items.map((a, i) => (
-      <motion.figure key={a.id} {...rise} transition={{ ...rise.transition, delay: (i % 3) * 0.08 }}>
-        <button onClick={() => open(a.id)} onMouseEnter={() => onTheme(a)} onFocus={() => onTheme(a)} aria-label={`Open ${a.title}`}>
+/* 5. MASONRY (polaroids): three loose columns of instant-photo prints. Each print is tilted a
+   little (a fixed pattern, so it doesn't change between visits) and straightens on hover. The
+   title and medium are written in the print's white bottom strip. Click to open. */
+const TILTS = [-1.8, 1.2, -0.7, 2.1, -1.3, 0.6, 1.6, -2.2, 0.9, -0.4, 1.9, -1.5, 0.3, -1.0, 1.4];
+
+// Balanced columns: each print goes into the currently shortest column (by its height relative
+// to the column width), so the columns end level and Tab reads down each column like the eye.
+const useColumnCount = () => {
+  const get = () => (window.innerWidth <= 700 ? 2 : 3);
+  const [n, setN] = useState(get);
+  useEffect(() => {
+    const onResize = () => setN(get());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return n;
+};
+
+export const MasonryLayout = ({ items, onTheme, open }) => {
+  const n = useColumnCount();
+  // Height of a print in column widths: the photo (89% wide) + border, strip and gap.
+  const hOf = (a) => 0.89 * (a.h / a.w) + 0.4;
+  const cols = Array.from({ length: n }, () => []);
+  const heights = new Array(n).fill(0);
+  items.forEach((a, i) => {
+    const c = heights.indexOf(Math.min(...heights));
+    cols[c].push({ a, i });
+    heights[c] += hOf(a);
+  });
+  // Then even the column ends: swap or move a print between the tallest and the shortest
+  // column whenever that narrows the gap.
+  for (let pass = 0; pass < 30; pass += 1) {
+    const hi = heights.indexOf(Math.max(...heights));
+    const lo = heights.indexOf(Math.min(...heights));
+    const gap = heights[hi] - heights[lo];
+    let best = null;
+    cols[hi].forEach((x, xi) => {
+      const hx = hOf(x.a);
+      if (Math.abs(gap - 2 * hx) < gap - 1e-6 && (!best || Math.abs(gap - 2 * hx) < best.score)) {
+        best = { score: Math.abs(gap - 2 * hx), xi, yi: -1 };
+      }
+      cols[lo].forEach((y, yi) => {
+        const d = hx - hOf(y.a);
+        const s = Math.abs(gap - 2 * d);
+        if (d > 0 && s < gap - 1e-6 && (!best || s < best.score)) best = { score: s, xi, yi };
+      });
+    });
+    if (!best) break;
+    const [x] = cols[hi].splice(best.xi, 1);
+    heights[hi] -= hOf(x.a);
+    if (best.yi >= 0) {
+      const [y] = cols[lo].splice(best.yi, 1);
+      heights[lo] -= hOf(y.a);
+      cols[hi].push(y);
+      heights[hi] += hOf(y.a);
+    }
+    cols[lo].push(x);
+    heights[lo] += hOf(x.a);
+  }
+  cols.forEach((col) => col.sort((p, q) => p.i - q.i)); // keep reading order inside each column
+  return (
+    <section className='GalleryMasonry' onMouseLeave={() => onTheme(null)}>
+      {cols.map((col, c) => (
+        <div className='masonryCol' key={c}>
+          {col.map(({ a, i }) => (
+            <PolaroidPrint key={a.id} a={a} i={i} onTheme={onTheme} open={open} />
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+};
+
+const PolaroidPrint = ({ a, i, onTheme, open }) => (
+      <motion.figure
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.05 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <button
+          className='polaroid'
+          style={{ '--tilt': `${TILTS[i % TILTS.length]}deg` }}
+          onClick={() => open(a.id)}
+          onMouseEnter={() => onTheme(a)}
+          onFocus={() => onTheme(a)}
+          aria-label={`Open ${a.title}`}
+        >
           <ArtImage item={a} eager={i < 6} style={{ width: '100%', height: 'auto' }} />
+          <figcaption className='polaroidStrip'>
+            <span className='name'>{a.title}</span>
+            <span className='meta'>{a.medium}</span>
+            <span className='num'>{pad(i + 1)}</span>
+          </figcaption>
         </button>
-        <figcaption><span className='name'>{a.title}</span><span className='meta'>{a.medium}</span></figcaption>
       </motion.figure>
-    ))}
-  </section>
 );
 
 /* 6. VIEWER: contact sheet on the left, one big piece on the right. */

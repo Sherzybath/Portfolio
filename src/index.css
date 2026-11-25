@@ -1932,26 +1932,77 @@ body{
 }
 .stripProgress span{ display: block; height: 100%; background: var(--g-fg); transform-origin: left; }
 
-/* 5. Masonry */
+/* 5. Masonry, as polaroids */
 .GalleryMasonry{
-  columns: 3;
-  column-gap: 2.4vw;
-  padding: 4vh 10vw 12vh;
+  display: flex;
+  align-items: flex-start;
+  gap: 3.2vw;
+  padding: 6vh 10vw 14vh;
 }
+.GalleryMasonry .masonryCol{ flex: 1 1 0; min-width: 0; }
 .GalleryMasonry figure{
   break-inside: avoid;
-  margin: 0 0 3vw;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7vw;
+  margin: 0 0 3.6vw;
+  padding: 0.4vw; /* room for the tilt so corners aren't clipped by the column */
 }
-.GalleryMasonry button{ all: unset; cursor: zoom-in; display: block; overflow: hidden; }
-.GalleryMasonry button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 3px; }
-.GalleryMasonry button .ArtImage{ transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.GalleryMasonry button:hover .ArtImage{ transform: scale(1.02); }
-.GalleryMasonry figcaption{ display: flex; justify-content: space-between; gap: 1vw; }
-.GalleryMasonry figcaption .name{ font-size: max(13px, 0.95vw); }
-.GalleryMasonry figcaption .meta{ font-size: max(11px, 0.75vw); opacity: 0.6; letter-spacing: 0.05em; }
+.GalleryMasonry .polaroid{
+  all: unset;
+  box-sizing: border-box;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  /* the print: thin even border, thick bottom strip for the writing */
+  padding: 5.5% 5.5% 0;
+  background: #f2f0eb;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.035));
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 0.9vw 2.2vw rgba(0, 0, 0, 0.35);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+.GalleryMasonry .polaroid:hover,
+.GalleryMasonry .polaroid:focus-visible{
+  transform: rotate(0deg) translateY(-0.5vw) scale(1.015);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 1.8vw 3.6vw rgba(0, 0, 0, 0.45);
+}
+.GalleryMasonry .polaroid:focus-visible{ outline: 2px solid var(--g-fg); outline-offset: 4px; }
+.GalleryMasonry .polaroid .ArtImage{ box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.GalleryMasonry .polaroidStrip{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 1vw;
+  align-items: end;
+  padding: 1.1vw 0.2vw 1.3vw;
+  min-height: 4.4vw;
+  box-sizing: border-box;
+}
+/* explicit colours: the print is always white, whatever the page theme is */
+.Gallery .GalleryMasonry .polaroidStrip .name{
+  grid-column: 1;
+  font-family: Blanquotey, 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: max(20px, 1.9vw);
+  line-height: 1;
+  color: #23211e;
+  transform: rotate(-1.5deg);
+  transform-origin: left bottom;
+}
+.Gallery .GalleryMasonry .polaroidStrip .meta{
+  grid-column: 1;
+  font-size: max(10px, 0.68vw);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a857c;
+  margin-top: 0.45vw;
+}
+.Gallery .GalleryMasonry .polaroidStrip .num{
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  font-size: max(10px, 0.68vw);
+  letter-spacing: 0.1em;
+  color: #a39e94;
+}
 
 /* 6. Viewer */
 .GalleryViewer{
@@ -2039,7 +2090,9 @@ body{
   .GalleryTitles .num{ width: auto; }
   .titleFloat{ display: none; }
   .stripTrack{ padding: 0 20vw 0 6vw; gap: 8vw; }
-  .GalleryMasonry{ columns: 2; padding: 3vh 4vw 14vh; column-gap: 4vw; }
+  .GalleryMasonry{ padding: 3vh 4vw 14vh; gap: 5vw; }
+  .GalleryMasonry .polaroidStrip{ min-height: 13vw; padding: 3vw 0.5vw 3.4vw; }
+  .Gallery .GalleryMasonry .polaroidStrip .name{ font-size: 5vw; }
   .GalleryViewer{ grid-template-columns: 1fr; padding: 2vh 4vw 14vh; }
   .viewerSheet{ grid-template-columns: repeat(5, minmax(0, 1fr)); order: 2; }
   .viewerSheet button{ height: 15vw; }

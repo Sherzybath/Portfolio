@@ -15,7 +15,7 @@ import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLay
 // set DEFAULT_LAYOUT, and drop the placeholders (USE_PLACEHOLDERS = false).
 const LAYOUT_PICKER = true;
 const USE_PLACEHOLDERS = true;
-const DEFAULT_LAYOUT = 'scroll';
+const DEFAULT_LAYOUT = 'masonry';
 
 const INTRO = { bg: '#1a1a1a', fg: '#e8e2d9' };
 const pad = (n) => String(n).padStart(2, '0');
