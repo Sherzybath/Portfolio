@@ -5,38 +5,19 @@ import Transition from '../../Transition';
 import GalleryCompiler from './GalleryCompiler';
 import Lightbox from './Lightbox';
 import artworks, { SECTIONS } from './artworks';
-import placeholders from './placeholders';
 import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLayout, ViewerLayout } from './Layouts';
 import CollageLayout from './collage/Collage';
 
-// /hobbies: the art gallery.
-// PREVIEW MODE: while Kal picks a layout, the page shows all six layouts (switch at the bottom,
-// with ?v=<layout> in the URL or /<layout> in the command box) and pads the real art with blank
-// placeholders so it looks like ~15 pieces. When a layout is chosen: set LAYOUT_PICKER to false,
-// set DEFAULT_LAYOUT, and drop the placeholders (USE_PLACEHOLDERS = false).
+// /hobbies: the art gallery. The collage layout is final; LAYOUT_PICKER (off) brings back the
+// old layout switcher (?v=<layout>, /<layout> commands) if it's ever needed again.
 const LAYOUT_PICKER = false;
-const USE_PLACEHOLDERS = true;
 const DEFAULT_LAYOUT = 'collage';
 
 const INTRO = { bg: '#1a1a1a', fg: '#e8e2d9' };
 const pad = (n) => String(n).padStart(2, '0');
 
-// Section by section (in SECTIONS order); within a section the real pieces lead and the
-// placeholders are mixed in, so each section looks like a lived-in part of the portfolio.
-function buildItems() {
-  const out = [];
-  SECTIONS.forEach((sec) => {
-    const real = artworks.filter((a) => a.section === sec.id);
-    const fake = USE_PLACEHOLDERS ? placeholders.filter((a) => a.section === sec.id) : [];
-    while (real.length || fake.length) {
-      if (real.length) out.push(real.shift());
-      if (fake.length) out.push(fake.shift());
-      if (fake.length && !real.length) out.push(fake.shift());
-    }
-  });
-  return out;
-}
-const ITEMS = buildItems();
+// Every piece, section by section in SECTIONS order.
+const ITEMS = SECTIONS.flatMap((sec) => artworks.filter((a) => a.section === sec.id));
 const VIEWS = { collage: CollageLayout, scroll: ScrollLayout, wall: WallLayout, index: IndexLayout, strip: StripLayout, masonry: MasonryLayout, viewer: ViewerLayout };
 
 // Ransom-note letters for the collage title: each letter cut from a different 'magazine'.

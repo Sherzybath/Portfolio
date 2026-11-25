@@ -36,8 +36,7 @@ Built 2026-11-25. Direction picked from the "Hobbies Art Wall" inspiration page 
 
 ## Status (2026-11-25): collage is final
 Kal picked the **collage** layout. `LAYOUT_PICKER` is now `false` (no switcher, no layout commands,
-`?v=` ignored) and `DEFAULT_LAYOUT = 'collage'`. Placeholders are still on until there's more real
-art. The other layouts are still in `Layouts.js` but unused; they can be deleted.
+`?v=` ignored) and `DEFAULT_LAYOUT = 'collage'`. Placeholders are removed (2026-11-26); every piece is real art. The other layouts are still in `Layouts.js` but unused; they can be deleted.
 Sections: `SECTIONS` + `section` per piece in `artworks.js`; each section gets a breaker
 (`collage/Breaker.js`) before its collage wall. `breaker` on a section picks the style:
 - `ticker` (Portraits): three diagonal strips of the name, slide with scroll, lean with scroll speed.
