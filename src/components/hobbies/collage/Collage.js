@@ -36,16 +36,17 @@ function buildCollage(items, seed, cols) {
     const ratio = a.w / a.h;
     const wide = ratio > 1.1;
     // `scale` in artworks.js enlarges or shrinks one piece (1 = normal)
-    const w = (phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6)) * (a.scale || 1);
+    // never wider than its column (minus room for the tilt), so neighbours don't overlap
+    const w = Math.min(colW - 2.5, (phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6)) * (a.scale || 1));
     const r = rng();
     // `frame` in artworks.js ('polaroid' | 'tape' | 'print') pins a piece's frame; otherwise it's random
     const frame = a.frame || (r < 0.4 ? 'polaroid' : r < 0.72 ? 'tape' : 'print');
     const extra = frame === 'polaroid' ? w * 0.22 : (phone ? 9 : 4.5); // strip, or label below
     const h = w / ratio + extra;
     const c = heights.indexOf(Math.min(...heights));
-    const x = left0 + c * colW + (colW - w) / 2 + (rng() - 0.5) * (phone ? 6 : 8);
+    const x = left0 + c * colW + (colW - w) / 2 + (rng() - 0.5) * Math.max(0, colW - w - 2.5); // jitter stays inside the column
     const y = heights[c] + rng() * (phone ? 4 : 5);
-    heights[c] = y + h + (phone ? 4 : 1.5);
+    heights[c] = y + h + (phone ? 7 : 4.5); // room between rows (labels sit under some prints)
     return {
       a, i, x, y, w, frame,
       rot: (rng() - 0.5) * 16,
