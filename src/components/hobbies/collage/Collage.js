@@ -35,7 +35,8 @@ function buildCollage(items, seed, cols) {
   const pieces = items.map((a, i) => {
     const ratio = a.w / a.h;
     const wide = ratio > 1.1;
-    const w = phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6);
+    // `scale` in artworks.js enlarges or shrinks one piece (1 = normal)
+    const w = (phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6)) * (a.scale || 1);
     const r = rng();
     // `frame` in artworks.js ('polaroid' | 'tape' | 'print') pins a piece's frame; otherwise it's random
     const frame = a.frame || (r < 0.4 ? 'polaroid' : r < 0.72 ? 'tape' : 'print');

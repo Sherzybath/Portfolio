@@ -46,7 +46,7 @@ const artworks = [
   { id: 'aarkein-flowers', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
   { id: 'raviel-mirror', section: 'oc', title: 'Raviel', medium: 'Digital painting', note: 'At the mirror.', w: 1266, h: 709, src: ravielMirror, bg: '#1b2838', fg: '#dde6ee' },
   { id: 'selena', section: 'oc', title: 'Selena', medium: 'Digital painting', note: 'Under the red lilies.', w: 543, h: 868, src: selena, bg: '#3e4f34', fg: '#f2e6e6' },
-  { id: 'duo',    section: 'oc',      title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
+  { id: 'duo',    section: 'oc', scale: 1.3,      title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
 ];
 
 export default artworks;
