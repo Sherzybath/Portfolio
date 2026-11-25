@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useVelocity, useSpring } from 'framer-motion';
 import Doodle, { DOODLE_KINDS } from './doodles';
 import irisImg from '../../../Assets/Images/Art/eyes/iris.png';
@@ -28,46 +28,72 @@ const WORDS = ['ART', 'INK', 'LOOK', 'NEW', '!!', '?!', 'DRAWN', 'WOW', 'MINE', 
 const RING_R = 235;
 const RING_LEN = 2 * Math.PI * RING_R; // the text is stretched to exactly this, so it meets itself
 
-// Cut-outs fill both side areas (left of the ring, right of the ring). Two lanes stay clear:
-//  - the ring itself (it spans roughly 22-78vw), so nothing reaches into it;
-//  - the KEEP SCROLLING cue beside it (about 13-28vw / 72-87vw, at mid-height): a cut-out in that
-//    column sits well above or below the cue, and drifts little enough that it never reaches it.
-// Widths are estimates in vw (stickers/doodles: their size; words: ~1.6vw a letter).
-function buildCutouts(seed) {
+// Cut-outs fill both side areas, measured from where the ring actually is: the ring's width is
+// min(68vh, 56vw), so on wide screens it covers less of the width and the side areas are bigger.
+// Each side gets a jittered 3x3 grid of cut-outs so they spread evenly over the whole area.
+// Two lanes stay clear: the ring itself, and the KEEP SCROLLING cue right beside it at mid-height
+// (a cut-out in the cue's column sits above or below it and drifts too little to reach it).
+const useViewport = () => {
+  const get = () => ({ w: window.innerWidth, h: window.innerHeight });
+  const [v, setV] = useState(get);
+  useEffect(() => {
+    let t;
+    const on = () => { clearTimeout(t); t = setTimeout(() => setV(get()), 150); };
+    window.addEventListener('resize', on);
+    return () => { clearTimeout(t); window.removeEventListener('resize', on); };
+  }, []);
+  return v;
+};
+
+function buildCutouts(seed, { w: W, h: H }) {
   const rng = rngFrom(seed);
-  const n = 18;
-  return Array.from({ length: n }, (_, i) => {
-    const r = rng();
-    const kind = r < 0.25 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
-    const word = WORDS[Math.floor(rng() * WORDS.length)];
-    const size = kind === 'word' ? 0 : 3.5 + rng() * 4.5;
-    const w = kind === 'word' ? 1.5 + word.length * 1.6 : size * 1.15; // a bit extra for rotation
-    const left = i % 2 === 0;
-    const x = left ? 1 + rng() * Math.max(0, 21 - w) : 78.5 + rng() * Math.max(0, 19 - w);
-    const inCueColumn = left ? x + w > 12 : x < 88;
-    let y;
-    let drift;
-    if (inCueColumn) {
-      // top or bottom band only, with a small drift: the cue is at 50% (62.5vh)
-      y = rng() < 0.5 ? 3 + rng() * 22 : 75 + rng() * 20;
-      drift = 6 + rng() * 8;
-    } else {
-      y = 3 + rng() * 92;
-      drift = 14 + rng() * 34;
+  const vw = W / 100;
+  const ringHalf = Math.min(34 * H / 100, 28 * vw) / vw; // in vw
+  const ringEdge = 50 - ringHalf; // left edge of the ring, in vw
+  const cueFont = Math.max(12, 1.15 * vw); // matches .cCue font-size
+  const cueW = (cueFont * 9.5 + 1.5 * vw) / vw + 1.5; // "KEEP SCROLLING →" + its gap, in vw
+  const sideW = ringEdge - 1.5; // usable width of each side area, in vw (from 1vw to the ring)
+  const wordCharVw = (Math.max(24, 2.7 * vw) * 0.62) / vw;
+  const out = [];
+  [true, false].forEach((left) => {
+    for (let j = 0; j < 9; j += 1) {
+      const r = rng();
+      const kind = r < 0.25 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
+      const word = WORDS[Math.floor(rng() * WORDS.length)];
+      const size = kind === 'word' ? 0 : 3.5 + rng() * 4;
+      const w = kind === 'word' ? 1.2 + word.length * wordCharVw : size * 1.15; // a bit extra for rotation
+      const col = j % 3;
+      const row = Math.floor(j / 3);
+      const room = Math.max(0, sideW - w);
+      const t = (col + 0.15 + rng() * 0.7) / 3; // spread over the side area
+      const off = 1 + t * room; // distance from the outer screen edge, in vw
+      const x = left ? off : 100 - off - w;
+      // a little extra margin: cut-outs rotate and drift sideways-ish as they spin
+      const inCueColumn = left ? x + w > ringEdge - cueW - 3 : x < 100 - ringEdge + cueW + 3;
+      let y;
+      let drift;
+      if (inCueColumn) {
+        y = row === 0 ? 3 + rng() * 20 : row === 2 ? 76 + rng() * 18 : (rng() < 0.5 ? 6 + rng() * 16 : 78 + rng() * 14);
+        drift = 6 + rng() * 8;
+      } else {
+        y = row * 31 + 4 + rng() * 25;
+        drift = 14 + rng() * 30;
+      }
+      out.push({
+        kind,
+        doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
+        word,
+        x,
+        y, // % of the breaker's height
+        size,
+        rot: (rng() - 0.5) * 40,
+        spin: (rng() - 0.5) * 50, // extra turn across the whole scroll
+        drift, // vh travelled across the whole scroll: different speeds = depth
+        front: rng() < 0.35,
+      });
     }
-    return {
-      kind,
-      doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
-      word,
-      x,
-      y, // % of the breaker's height
-      size,
-      rot: (rng() - 0.5) * 40,
-      spin: (rng() - 0.5) * 50, // extra turn across the whole scroll
-      drift, // vh travelled across the whole scroll: different speeds = depth
-      front: rng() < 0.35,
-    };
   });
+  return out;
 }
 
 const Cutout = ({ c, progress }) => {
@@ -90,7 +116,8 @@ const RingBreaker = ({ section, index, total, seed }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const ringRotate = useTransform(scrollYProgress, [0, 1], [-90, 90]);
-  const cutouts = useMemo(() => buildCutouts(seed), [seed]);
+  const viewport = useViewport();
+  const cutouts = useMemo(() => buildCutouts(seed, viewport), [seed, viewport]);
 
   const unit = `${section.ring} ✶ `;
   const ringText = unit.repeat(Math.max(1, Math.round(48 / unit.length)));
