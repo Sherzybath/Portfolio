@@ -1384,6 +1384,7 @@ body{
   flex-direction: column;
   gap: 20px;
   opacity: 0;
+  visibility: hidden; /* hidden lists must not catch clicks (Commands.js animates autoAlpha) */
 
 }
 
