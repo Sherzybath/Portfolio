@@ -83,6 +83,13 @@ function Gallery() {
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
     const busy = new WeakSet();
+    const letterBoxes = titleRef.current; // the same array object for the page's lifetime
+    // Put a letter back exactly as the CSS draws it.
+    const reset = (letter) => {
+      ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight'].forEach((k) => { letter.style[k] = ''; });
+      letter.classList.remove('twitch');
+      letter.closest('.GalleryTitleClip > span')?.classList.remove('gx-drop', 'gx-invert');
+    };
     const tick = () => {
       const boxes = titleRef.current.filter(Boolean);
       const count = Math.random() < 0.7 ? 1 : 2;
@@ -96,14 +103,9 @@ function Gallery() {
           const isCursive = box.classList.contains('r3');
           // The cursive face is much wider and taller per em, so it's drawn smaller to fit the box.
           Object.assign(letter.style, isCursive
-            ? { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82' }
-            : { fontFamily: 'HomemadeApple, cursive', fontSize: '0.5em', lineHeight: '1.64' });
-          later(() => {
-            letter.style.fontFamily = '';
-            letter.style.fontSize = '';
-            letter.style.lineHeight = '';
-            busy.delete(box);
-          }, 350 + Math.random() * 900);
+            ? { fontFamily: 'Canopee', fontWeight: '400', fontSize: '1.22em', lineHeight: '0.82' }
+            : { fontFamily: 'DancingScript, cursive', fontWeight: '700', fontSize: '0.82em', lineHeight: '1' });
+          later(() => { reset(letter); busy.delete(box); }, 350 + Math.random() * 900);
         } else if (fx === 'twitch') {
           letter.classList.add('twitch');
           later(() => { letter.classList.remove('twitch'); busy.delete(box); }, 360);
@@ -116,7 +118,12 @@ function Gallery() {
       later(tick, 450 + Math.random() * 1500);
     };
     later(tick, 2600); // start once the intro has settled
-    return () => timers.forEach(clearTimeout);
+    // On cleanup (leaving the page, switching layout, hot reload) also undo any effect that was
+    // mid-way, or its restore timer would be cancelled and the letter stuck in that state.
+    return () => {
+      timers.forEach(clearTimeout);
+      letterBoxes.filter(Boolean).forEach((box) => { const l = box.querySelector('.gl'); if (l) reset(l); });
+    };
   }, [layout]);
 
   const setLayout = (id) => {
