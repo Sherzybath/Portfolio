@@ -143,7 +143,10 @@ const Piece = ({ p, open, bounds, canDrag, z, onLift }) => {
       drag={canDrag}
       dragConstraints={bounds}
       dragElastic={0.15}
-      dragTransition={{ power: 0.25, timeConstant: 260, bounceStiffness: 300, bounceDamping: 24 }}
+      // no throw momentum: the piece stays exactly where it's dropped, so a quick click right after
+      // lands on it (with momentum it slid ~300px on, and the click opened whatever was underneath)
+      dragMomentum={false}
+      dragTransition={{ bounceStiffness: 300, bounceDamping: 24 }}
       whileDrag={{ scale: 1.07, rotate: p.rot * 0.3, cursor: 'grabbing' }}
       onPointerDown={() => { moved.current = false; onLift(); }}
       onDragStart={() => { moved.current = true; }}
