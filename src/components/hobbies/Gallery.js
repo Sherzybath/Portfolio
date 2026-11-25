@@ -40,6 +40,38 @@ const VIEWS = { collage: CollageLayout, scroll: ScrollLayout, wall: WallLayout, 
 // Ransom-note letters for the collage title: each letter cut from a different 'magazine'.
 const RANSOM = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'];
 
+// Cursive glyphs draw well outside the box their font reserves for them (this L's loop starts
+// ~0.2em left of its own origin and the ink sits high in the line), so CSS padding can't centre
+// them. fitInk measures the real ink of the letter on a canvas, sizes it to fill `fill` of the
+// box, and nudges it so the ink, not the font box, sits in the middle. Expects the box to centre
+// the letter (display:flex) and the letter to have line-height 1.
+let inkCtx = null;
+function fitInk(letter, box, fill = 0.84) {
+  if (!inkCtx) inkCtx = document.createElement('canvas').getContext('2d');
+  letter.style.transform = '';
+  letter.style.lineHeight = '1';
+  letter.style.fontSize = '100px';
+  const cs = getComputedStyle(letter);
+  inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
+  const m = inkCtx.measureText(letter.textContent);
+  const inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  const inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  if (!inkW || !inkH || !box.clientWidth) return;
+  const k = Math.min((fill * box.clientWidth) / inkW, (fill * box.clientHeight) / inkH);
+  const fs = 100 * k;
+  const left = m.actualBoundingBoxLeft * k;
+  const right = m.actualBoundingBoxRight * k;
+  const asc = m.actualBoundingBoxAscent * k;
+  const desc = m.actualBoundingBoxDescent * k;
+  const fA = m.fontBoundingBoxAscent * k;
+  const fD = m.fontBoundingBoxDescent * k;
+  const baseline = (fs - (fA + fD)) / 2 + fA; // with line-height 1 the font box is centred
+  const dx = (m.width * k) / 2 - (right - left) / 2;
+  const dy = fs / 2 - (baseline - (asc - desc) / 2);
+  letter.style.fontSize = `${fs.toFixed(1)}px`;
+  letter.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+}
+
 function Gallery() {
   const boardRef = useRef(null);
   const compilerRef = useRef(null);
@@ -72,6 +104,19 @@ function Gallery() {
     return () => tl.kill();
   }, []);
 
+  // Keep the cursive L's ink centred in its box (fonts load late, and the title scales with vw).
+  useEffect(() => {
+    if (layout !== 'collage') return undefined;
+    const box = titleRef.current.find((b) => b && b.classList.contains('r3'));
+    const letter = box && box.querySelector('.gl');
+    if (!letter) return undefined;
+    const refit = () => { if (!letter.style.fontFamily) fitInk(letter, box); };
+    document.fonts.ready.then(refit);
+    const ro = new ResizeObserver(refit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [layout]);
+
   // Collage title: every so often one or two random letters act up, on a random timer so it never
   // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), a
   // Canopee letter turns into the cursive one for a moment (the cursive L turns Canopee instead)
@@ -92,13 +137,14 @@ function Gallery() {
       box.classList.add('gx-lock');
     };
     const reset = (letter) => {
-      ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight'].forEach((k) => { letter.style[k] = ''; });
+      ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight', 'transform'].forEach((k) => { letter.style[k] = ''; });
       letter.classList.remove('twitch');
       const box = letter.closest('.GalleryTitleClip > span');
       if (box) {
         box.classList.remove('gx-drop', 'gx-invert', 'gx-lock');
         box.style.width = '';
         box.style.height = '';
+        if (box.classList.contains('r3')) fitInk(letter, box); // the cursive L goes back to its fitted size
       }
     };
     const tick = () => {
@@ -116,9 +162,12 @@ function Gallery() {
           // Freeze the box at its current size first, so the swapped letter (a different width)
           // doesn't resize the box and shove the neighbouring letters around.
           lock(box);
-          Object.assign(letter.style, isCursive
-            ? { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82' }
-            : { fontFamily: 'HomemadeApple, cursive', fontSize: '0.5em', lineHeight: '1.64' });
+          if (isCursive) {
+            Object.assign(letter.style, { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82', transform: '' });
+          } else {
+            letter.style.fontFamily = 'HomemadeApple, cursive';
+            fitInk(letter, box, 0.74); // a little more margin: other boxes are tighter than the L's
+          }
           later(() => { reset(letter); busy.delete(box); }, 350 + Math.random() * 900);
         } else if (fx === 'twitch') {
           letter.classList.add('twitch');
