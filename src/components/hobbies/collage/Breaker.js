@@ -36,16 +36,16 @@ function buildCutouts(seed) {
     const kind = r < 0.22 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
     // keep them out of the middle third, where the ring is
     const side = i % 2 ? 1 : -1;
-    // only the outer strips of the screen: the ring spans roughly 22-78vw, so cut-outs stay
-    // clear of its text (and of the KEEP SCROLLING cue, which now sits under the ring)
-    const x = side < 0 ? 1 + rng() * 11 : 82 + rng() * 9;
+    // only the outer edges of the screen: the ring spans roughly 22-78vw and the KEEP SCROLLING
+    // cues sit just outside it (about 15-27vw and 73-85vw), so cut-outs stay clear of both
+    const x = side < 0 ? 0.5 + rng() * 2.5 : 88.5 + rng() * 2;
     return {
       kind,
       doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
       word: WORDS[Math.floor(rng() * WORDS.length)],
       x,
       y: 4 + rng() * 88, // % of the breaker's height
-      size: kind === 'word' ? 0 : 4 + rng() * 6,
+      size: kind === 'word' ? 0 : 3.5 + rng() * 3.5,
       rot: (rng() - 0.5) * 50,
       spin: (rng() - 0.5) * 70, // extra turn across the whole scroll
       drift: 18 + rng() * 40, // vh travelled across the whole scroll: different speeds = depth
@@ -114,7 +114,8 @@ const RingBreaker = ({ section, index, total, seed }) => {
           </div>
           <span className='cRingNum'>{pad(index + 1)} / {pad(total)}</span>
         </div>
-        <span className='cCue below'><b>↓</b> KEEP SCROLLING <b>↓</b></span>
+        <span className='cCue left'>KEEP SCROLLING <b>→</b></span>
+        <span className='cCue right'><b>←</b> KEEP SCROLLING</span>
       </div>
     </section>
   );

@@ -2134,7 +2134,10 @@ body{
 
 .GalleryCollage{ position: relative; z-index: 1; width: 100%; margin-top: 2vw; }
 .cPiece{ position: absolute; }
-.cPiece:hover{ z-index: 40 !important; }
+/* hover only brightens and deepens the shadow: no size/position change, so overlapping pieces never flicker. Only grabbing (pointerdown) brings a piece to the front. */
+.GalleryCollage{ user-select: none; -webkit-user-select: none; }
+.cHit > *{ transition: filter 0.3s ease; }
+.cPiece:hover .cHit > *{ filter: brightness(1.08) drop-shadow(0 1.2vw 1.6vw rgba(0, 0, 0, 0.55)); }
 .cHit{ all: unset; cursor: zoom-in; display: block; width: 100%; }
 .cPiece.draggable, .cPiece.draggable .cHit{ cursor: grab; }
 .cPiece.draggable:active, .cPiece.draggable:active .cHit{ cursor: grabbing; }
@@ -2251,7 +2254,8 @@ body{
 .cCue{ position: absolute; white-space: nowrap; z-index: 5; }
 .Gallery .cCue{ font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: max(12px, 1.15vw); letter-spacing: 0.04em; color: #f2efe8; }
 .Gallery .cCue b{ font-size: 1.3em; color: #f2efe8; }
-.cCue.below{ top: 100%; left: 50%; margin-top: 4vh; transform: translateX(-50%) rotate(-2deg); }
+.cCue.left{ top: 50%; right: 100%; margin-right: 1vw; transform: translateY(-50%) rotate(-3deg); }
+.cCue.right{ top: 50%; left: 100%; margin-left: 1vw; transform: translateY(-50%) rotate(3deg); }
 .Gallery .cCue b{ margin: 0 0.4em; }
 
 .cEyes{ position: absolute; top: 12%; bottom: 12%; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
@@ -2268,7 +2272,7 @@ body{
   filter: drop-shadow(0.22vw 0 0 #f2efe8) drop-shadow(-0.22vw 0 0 #f2efe8) drop-shadow(0 0.22vw 0 #f2efe8) drop-shadow(0 -0.22vw 0 #f2efe8) drop-shadow(0 0.5vw 0.7vw rgba(0, 0, 0, 0.7));
 }
 .cWord{ display: inline-block; padding: 0.06em 0.14em 0; line-height: 0.9; box-shadow: 0 0.4vw 0.9vw rgba(0, 0, 0, 0.6); }
-.Gallery .cCut.word .cWord{ font-family: Canopee; font-size: max(28px, 3.4vw); background: #f2efe8; color: #111; }
+.Gallery .cCut.word .cWord{ font-family: Canopee; font-size: max(24px, 2.7vw); background: #f2efe8; color: #111; }
 .Gallery .cCut.word:nth-child(3n) .cWord{ background: #111; color: #f2efe8; border: 2px solid #f2efe8; }
 
 @media (max-width: 700px){
@@ -2276,7 +2280,7 @@ body{
   .cRingWrap{ width: 78vw; }
   .cRing text, .cRing textPath{ font-size: 66px; }
   .cEyeball.big{ width: 26vw; }
-  .cCue.below{ margin-top: 2vh; }
+  .cCue{ display: none; }
   .cEyes{ display: none; }
 }
 @media (prefers-reduced-motion: reduce){

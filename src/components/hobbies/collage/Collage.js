@@ -157,7 +157,6 @@ const Piece = ({ p, open, bounds, canDrag, z, onLift }) => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ scale: 1.05, rotate: -p.rot * 0.6 }}
         >
           {frame}
         </motion.button>
