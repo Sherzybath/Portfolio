@@ -15,6 +15,7 @@ import aarkeinShades from '../../Assets/Images/Art/aarkein-shades.jpg';
 import aarkeinRaviel from '../../Assets/Images/Art/aarkein-raviel.jpg';
 import aarkeinScar from '../../Assets/Images/Art/aarkein-scar.jpg';
 import ravielMirror from '../../Assets/Images/Art/raviel-mirror.jpg';
+import selena from '../../Assets/Images/Art/selena.jpg';
 
 // `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
 // the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
@@ -34,7 +35,8 @@ const artworks = [
   { id: 'aarkein-raviel', section: 'oc', title: 'Aarkein & Raviel', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
   { id: 'raviel-mirror', section: 'oc', title: 'Raviel', medium: 'Digital painting', note: 'At the mirror.', w: 1266, h: 709, src: ravielMirror, bg: '#1b2838', fg: '#dde6ee' },
   { id: 'aarkein-scar', section: 'oc', title: 'Aarkein', medium: 'Character sketch', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
-  { id: 'duo',    section: 'oc',       title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
+  { id: 'selena', section: 'oc', title: 'Selena', medium: 'Digital painting', note: 'Under the red lilies.', w: 543, h: 868, src: selena, bg: '#3e4f34', fg: '#f2e6e6' },
+  { id: 'duo',    section: 'oc',      title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
 ];
 
 export default artworks;
