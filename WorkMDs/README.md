@@ -18,6 +18,7 @@ Internal documentation hub for `Sherzybath/Portfolio`.
   - `COMPILER/PROJECTS_COMPILER.md`
 - `HOMEPAGE/README.md` → homepage architecture and component map
 - `PROJECT_PAGE/README.md` → project page architecture and component map
+- `HOBBIES/README.md` → `/hobbies` art gallery, and how to add a piece
 
 ## Documentation pattern (for future docs)
 When adding docs for any major feature:

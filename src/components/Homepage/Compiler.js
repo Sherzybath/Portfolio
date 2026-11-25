@@ -27,6 +27,7 @@ const Compiler = ({ compilerRef, infoBoxRefs, boardRef, isPlus, setPlus,  isHelp
       }
     },
     '/projects': () => handleTransitionProjects(navigate),
+    '/hobbies': () => navigate('/hobbies'),
 
   };
   
@@ -51,7 +52,7 @@ const Compiler = ({ compilerRef, infoBoxRefs, boardRef, isPlus, setPlus,  isHelp
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
           <span>/projects</span>
         </button>
-        <button className='listItem'>
+        <button onClick={commands['/hobbies']} className='listItem'>
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
           <span>/hobbies</span>
         </button>

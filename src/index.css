@@ -1630,3 +1630,155 @@ body{
 }
 /* #b692a1 */
 
+
+/* HOBBIES GALLERY (/hobbies) */
+/* One big gallery: each piece gets its own screen, the page colours follow the piece in view. */
+.Gallery{
+  --g-bg: #1a1a1a;
+  --g-fg: #e8e2d9;
+  background: var(--g-bg);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+.Gallery *{ color: var(--g-fg); }
+.galleryCompiler{
+  position: fixed;
+  top: 2vh;
+  left: 1.5vw;
+  opacity: 0;
+  z-index: 20;
+}
+.galleryCompiler .list .listItem span{ color: rgb(110, 110, 110); }
+.galleryCompiler .list .listItem span.active,
+.galleryCompiler .list .listItem:hover span{ color: rgb(200, 198, 196); }
+.galleryCompiler .Input{ color: #989898; }
+
+.GalleryHero{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vw;
+  text-align: center;
+  padding: 0 8vw;
+  box-sizing: border-box;
+}
+.GalleryTitle{
+  margin: 0;
+  font-family: Canopee;
+  font-weight: normal;
+  font-size: 19vw;
+  line-height: 0.85;
+  transform: scaleY(1.25);
+  display: flex;
+}
+.GalleryTitleClip{ display: inline-block; overflow: hidden; padding-top: 0.06em; }
+.GalleryTitleClip > span{ display: inline-block; transform: translateY(110%); font-family: Canopee; }
+.GalleryIntro{
+  margin: 2vw 0 0;
+  max-width: 36vw;
+  font-size: max(15px, 1.3vw);
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.GalleryCount{
+  font-size: max(11px, 0.8vw);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.GalleryIndex{
+  position: fixed;
+  left: 1.5vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9vw;
+  z-index: 10;
+}
+.GalleryIndex button{
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: 0.8vw;
+  align-items: baseline;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+.Gallery.helpOpen .GalleryIndex{ opacity: 0; pointer-events: none; }
+.GalleryIndex{ transition: opacity 0.3s ease; }
+.GalleryIndex button:hover,
+.GalleryIndex button.on{ opacity: 1; }
+.GalleryIndex button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 4px; }
+.GalleryIndex .num{ font-size: max(11px, 0.75vw); letter-spacing: 0.1em; }
+.GalleryIndex .name{ font-size: max(14px, 1.1vw); }
+.GalleryIndex button.on .name{ text-decoration: underline; text-underline-offset: 0.35vw; }
+
+.GalleryPiece{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4vw;
+  padding: 5vh 12vw;
+  box-sizing: border-box;
+}
+.GalleryPiece img{
+  display: block;
+  max-height: 74vh;
+  max-width: min(64vw, 1100px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 2.5vw 6vw rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+.GalleryCaption{
+  display: flex;
+  gap: 1.4vw;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.GalleryCaption .num{ font-size: max(11px, 0.75vw); letter-spacing: 0.1em; opacity: 0.6; }
+.GalleryCaption .name{ font-family: Canopee; font-size: max(26px, 2.6vw); letter-spacing: 0.05vw; }
+.GalleryCaption .meta{ font-size: max(13px, 0.95vw); opacity: 0.75; }
+
+.GalleryEnd{
+  min-height: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vw;
+  font-size: max(15px, 1.1vw);
+}
+.GalleryEnd button{
+  all: unset;
+  cursor: pointer;
+  font-size: max(13px, 0.9vw);
+  letter-spacing: 0.1em;
+  text-decoration: underline;
+  text-underline-offset: 0.3vw;
+  opacity: 0.7;
+}
+.GalleryEnd button:hover{ opacity: 1; }
+
+@media (max-width: 700px){
+  .GalleryIndex{ display: none; }
+  .GalleryIntro{ max-width: 80vw; font-size: 4vw; }
+  .GalleryCount{ font-size: 2.6vw; }
+  .GalleryPiece{ padding: 6vh 4vw; gap: 3vw; }
+  .GalleryPiece img{ max-width: 92vw; }
+  .GalleryCaption .name{ font-size: 7vw; }
+  .GalleryCaption .meta, .GalleryEnd{ font-size: 3.4vw; }
+  .GalleryCaption .num, .GalleryEnd button{ font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .GalleryTitleClip > span{ transform: none; }
+}
