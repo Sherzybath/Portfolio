@@ -16,6 +16,7 @@ import aarkeinRaviel from '../../Assets/Images/Art/aarkein-raviel.jpg';
 import aarkeinScar from '../../Assets/Images/Art/aarkein-scar.jpg';
 import ravielMirror from '../../Assets/Images/Art/raviel-mirror.jpg';
 import selena from '../../Assets/Images/Art/selena.jpg';
+import ravielFinal from '../../Assets/Images/Art/raviel-final.jpg';
 
 // `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
 // the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
@@ -30,6 +31,7 @@ const artworks = [
   { id: 'blue',   section: 'portraits', title: 'Blue',   medium: 'Digital portrait', note: 'Portrait on cobalt.',                                       w: 811,  h: 1154, src: blue,   bg: '#022a78', fg: '#e6ecff' },
   { id: 'matchstick', section: 'portraits', title: 'Matchstick', medium: 'Digital portrait', note: 'A lit match, head tipped back.', w: 820, h: 1154, src: matchstick, bg: '#04060c', fg: '#cfe0e6' },
   { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
+  { id: 'raviel-final', section: 'oc', title: 'Raviel', medium: 'Final design', note: 'A butterfly, a black cat, a hand over one eye.', w: 676, h: 975, src: ravielFinal, bg: '#2b2628', fg: '#ece4e6' },
   { id: 'raviel', section: 'oc',        title: 'Raviel', medium: 'Character art',    note: 'Cover study.',                                              w: 572,  h: 873,  src: raviel, bg: '#d9d3d2', fg: '#1d2320' },
   { id: 'aarkein', section: 'oc', title: 'Aarkein', medium: 'Final design', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
   { id: 'aarkein-concept', section: 'oc', title: 'Aarkein', medium: 'Test concept', note: 'An early look, over his shades.', w: 432, h: 516, src: aarkeinShades, bg: '#e6e6e6', fg: '#1a1a1a' },
