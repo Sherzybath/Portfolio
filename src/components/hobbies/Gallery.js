@@ -73,13 +73,12 @@ function Gallery() {
   }, []);
 
   // Collage title: every so often one or two random letters act up, on a random timer so it never
-  // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), the
-  // Canopee letter is stretched/squashed/slanted for a moment, the box inverts black/white, or the
-  // letter twitches. All letters stay in Canopee (the Rilli title font).
+  // settles into a rhythm. Effects: the paper box behind the letter drops away (bare letter), a
+  // Canopee letter turns into the cursive one for a moment (the cursive L turns Canopee instead),
+  // the box inverts black/white, or the letter twitches.
   useEffect(() => {
     if (layout !== 'collage') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const STRETCHES = ['scaleY(1.45)', 'scaleX(1.35)', 'scaleY(0.72) scaleX(1.25)', 'skewX(-14deg)', 'skewX(12deg) scaleY(1.15)', 'scaleX(0.75) scaleY(1.3)'];
     const effects = ['drop', 'drop', 'font', 'font', 'font', 'invert', 'twitch', 'twitch'];
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
@@ -94,8 +93,17 @@ function Gallery() {
         busy.add(box);
         const fx = effects[Math.floor(Math.random() * effects.length)];
         if (fx === 'font') {
-          letter.style.transform = STRETCHES[Math.floor(Math.random() * STRETCHES.length)];
-          later(() => { letter.style.transform = ''; busy.delete(box); }, 350 + Math.random() * 900);
+          const isCursive = box.classList.contains('r3');
+          // The cursive face is much wider and taller per em, so it's drawn smaller to fit the box.
+          Object.assign(letter.style, isCursive
+            ? { fontFamily: 'Canopee', fontSize: '1.9em', lineHeight: '0.82' }
+            : { fontFamily: 'HomemadeApple, cursive', fontSize: '0.5em', lineHeight: '1.64' });
+          later(() => {
+            letter.style.fontFamily = '';
+            letter.style.fontSize = '';
+            letter.style.lineHeight = '';
+            busy.delete(box);
+          }, 350 + Math.random() * 900);
         } else if (fx === 'twitch') {
           letter.classList.add('twitch');
           later(() => { letter.classList.remove('twitch'); busy.delete(box); }, 360);
