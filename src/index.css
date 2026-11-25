@@ -2119,9 +2119,9 @@ body{
 .cConstellation{ position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 /* ransom-note title: every letter cut from a different "magazine" */
-.GalleryTitle.ransom{ transform: rotate(-2deg); gap: 0.6vw; font-size: 9.5vw; align-items: center; }
+.GalleryTitle.ransom{ transform: rotate(-2deg); gap: 0.35vw; font-size: 8vw; align-items: center; line-height: 0.82; }
 .GalleryTitle.ransom .GalleryTitleClip{ overflow: visible; padding: 0; }
-.GalleryTitle.ransom .GalleryTitleClip > span{ display: inline-block; padding: 0.1em 0.16em; line-height: 1; box-shadow: 0 0.4vw 1vw rgba(0, 0, 0, 0.6); }
+.GalleryTitle.ransom .GalleryTitleClip > span{ display: inline-block; padding: 0.04em 0.07em 0.02em; line-height: 0.82; box-shadow: 0 0.4vw 1vw rgba(0, 0, 0, 0.6); }
 .Gallery .GalleryTitle .r1{ font-family: Canopee; background: #f2efe8; color: #111; transform: rotate(-6deg); }
 .Gallery .GalleryTitle .r2{ font-family: NeueMontreal; font-weight: 700; background: #111; color: #f2efe8; border: 2px solid #f2efe8; transform: rotate(4deg) translateY(0.12em); font-size: 0.8em; }
 .Gallery .GalleryTitle .r3{ font-family: HomemadeApple; background: transparent; color: #f2efe8; box-shadow: none; font-size: 0.72em; transform: rotate(-3deg); }
@@ -2145,23 +2145,31 @@ body{
 
 /* torn paper */
 .cTorn{ display: block; filter: drop-shadow(0 0.6vw 1.1vw rgba(0, 0, 0, 0.7)); }
-.cPaper{ display: block; background: #eeebe4; padding: 2.8%; }
-.cInner{ display: block; }
+.cPaper{ display: block; background: #efece4; background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.2px), linear-gradient(170deg, #f6f4ee, #e4e0d6); background-size: 4px 4px, 100% 100%; }
+.cInner{ display: block; position: relative; }
+.cPhoto{ display: block; position: relative; }
+.cCrease{
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--crease, 100deg), transparent 47%, rgba(255, 255, 255, 0.16) 49.4%, rgba(0, 0, 0, 0.22) 50.6%, transparent 53%);
+  mix-blend-mode: hard-light;
+}
 
 /* polaroid */
-.cPolaroid{ display: block; background: #f2f0eb; padding: 5.5% 5.5% 0; border-radius: 2px; box-shadow: 0 0.9vw 2vw rgba(0, 0, 0, 0.6); }
-.cStrip{ display: flex; justify-content: space-between; align-items: flex-end; gap: 0.6vw; padding: 0.9vw 0.2vw 1.2vw; }
-.Gallery .cStrip b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(14px, 1.3vw); line-height: 1.5; color: #23211e; }
+.cPolaroid{ display: block; background: #f1efe9; background-image: radial-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 1.2px), linear-gradient(160deg, #f8f7f3, #e6e3dc); background-size: 4px 4px, 100% 100%; padding: 6% 6% 0; border-radius: 1px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 0.8vw 1.8vw rgba(0, 0, 0, 0.65); }
+.cPolaroid .ArtImage{ box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.cStrip{ display: flex; justify-content: space-between; align-items: center; gap: 0.6vw; min-height: 3.2vw; padding: 0.3vw 0.15vw 0.5vw; }
+.Gallery .cStrip b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(12px, 1vw); line-height: 1.6; color: #2a2825; transform: rotate(-2deg); }
 .Gallery .cStrip small{ font-size: max(10px, 0.62vw); color: #8a857c; letter-spacing: 0.1em; }
 
 /* taped print */
-.cTaped{ display: block; position: relative; background: #fbfaf7; padding: 3.2%; box-shadow: 0 0.9vw 2vw rgba(0, 0, 0, 0.6); }
+.cTaped{ display: block; position: relative; background: #f7f5f0; padding: 1.6%; box-shadow: 0 0.8vw 1.8vw rgba(0, 0, 0, 0.65); }
 .cTape{
   position: absolute;
-  top: -1.1vw;
-  width: 34%;
-  height: 2.3vw;
-  background: rgba(226, 220, 200, 0.78);
+  top: -0.8vw;
+  width: 28%;
+  height: 1.6vw;
+  background: linear-gradient(180deg, rgba(232, 226, 206, 0.7), rgba(214, 207, 186, 0.62));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 100% 0, 96% 14%, 100% 30%, 95% 48%, 100% 66%, 96% 84%, 100% 100%, 0 100%, 5% 82%, 0 64%, 4% 46%, 0 28%);
   z-index: 2;
 }
@@ -2170,7 +2178,7 @@ body{
 
 /* handwritten label under torn and taped pieces */
 .cLabel{ display: flex; flex-direction: column; gap: 0.1vw; margin-top: 0.8vw; padding-left: 5%; transform: rotate(-2.5deg); transform-origin: left top; }
-.Gallery .cLabel b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(14px, 1.25vw); line-height: 1.5; color: #f2efe8; }
+.Gallery .cLabel b{ font-family: HomemadeApple, cursive; font-weight: normal; font-size: max(12px, 1vw); line-height: 1.5; color: #f2efe8; }
 .Gallery .cLabel small{ font-size: max(10px, 0.6vw); letter-spacing: 0.16em; text-transform: uppercase; color: #9b968d; }
 
 /* doodles and notes in the gaps */
@@ -2205,7 +2213,8 @@ body{
 
 @media (max-width: 700px){
   .GalleryTitle.ransom{ font-size: 13vw; }
-  .cTape{ height: 5vw; top: -2.4vw; }
+  .cTape{ height: 4vw; top: -2vw; }
+  .cStrip{ min-height: 9vw; }
   .cStamp{ bottom: 10vh; width: 84px; }
 }
 @media (prefers-reduced-motion: reduce){

@@ -22,44 +22,85 @@ const rngFrom = (seed) => {
   };
 };
 
-// A torn edge: a polygon that wobbles along each side. Some sides are torn rough, some nearly clean.
-const tornClip = (rng) => {
-  const amps = [0, 1, 2, 3].map(() => (rng() < 0.55 ? 0.6 + rng() * 1 : 2 + rng() * 2.6));
-  const pts = [];
-  const step = () => 2 + rng() * 3;
-  for (let x = 0; x < 100; x += step()) pts.push([x, rng() * amps[0]]);
-  for (let y = 0; y < 100; y += step()) pts.push([100 - rng() * amps[1], y]);
-  for (let x = 100; x > 0; x -= step()) pts.push([x, 100 - rng() * amps[2]]);
-  for (let y = 100; y > 0; y -= step()) pts.push([rng() * amps[3], y]);
-  return `polygon(${pts.map(([a, b]) => `${a.toFixed(1)}% ${b.toFixed(1)}%`).join(',')})`;
+// Torn paper, the way a real ripped photo looks: only one or two sides are torn, and the tear
+// wanders (a random walk with the odd fibre sticking out) instead of an even sawtooth. Along a
+// torn side the photo stops short of the paper, leaving an uneven white rim; the other sides are
+// clean scissor cuts with no rim. Returns the clip-paths for the paper and for the photo on it.
+const walk = (rng, amp) => {
+  const out = [];
+  let v = rng() * amp;
+  for (let t = 0; t <= 100; t += 0.7 + rng() * 1.1) {
+    v += (rng() - 0.5) * amp * 0.5;
+    v = Math.max(0, Math.min(amp, v));
+    out.push([t, v + (rng() < 0.08 ? rng() * amp * 0.5 : 0)]);
+  }
+  out.push([100, v]);
+  return out;
 };
+
+const tornClips = (rng) => {
+  // which sides are torn: 0 top, 1 right, 2 bottom, 3 left
+  const first = Math.floor(rng() * 4);
+  const torn = [false, false, false, false];
+  torn[first] = true;
+  if (rng() < 0.55) torn[(first + (rng() < 0.5 ? 1 : 3)) % 4] = true;
+
+  const paperEdge = torn.map((t) => (t ? walk(rng, 3 + rng() * 2.5) : [[0, 0], [100, 0]]));
+  const rim = torn.map(() => 1.4 + rng() * 1.6);
+  const photoEdge = torn.map((t, s) =>
+    t ? walk(rng, 1.6).map(([u, o]) => [u, rim[s] + o + paperEdgeAt(paperEdge[s], u)]) : [[0, 0], [100, 0]]);
+
+  const toPoly = (edges) => {
+    const pts = [];
+    edges[0].forEach(([u, o]) => pts.push([u, o])); // top, left to right
+    edges[1].forEach(([u, o]) => pts.push([100 - o, u])); // right, top to bottom
+    edges[2].slice().reverse().forEach(([u, o]) => pts.push([u, 100 - o])); // bottom, right to left
+    edges[3].slice().reverse().forEach(([u, o]) => pts.push([o, u])); // left, bottom to top
+    return `polygon(${pts.map(([a, b]) => `${a.toFixed(2)}% ${b.toFixed(2)}%`).join(',')})`;
+  };
+  return { paper: toPoly(paperEdge), photo: toPoly(photoEdge) };
+};
+
+// How far in the paper's torn edge is at position u along a side (so the photo follows the tear).
+function paperEdgeAt(edge, u) {
+  for (let k = 1; k < edge.length; k += 1) {
+    if (edge[k][0] >= u) {
+      const [u0, o0] = edge[k - 1];
+      const [u1, o1] = edge[k];
+      return o0 + ((o1 - o0) * (u - u0)) / Math.max(0.001, u1 - u0);
+    }
+  }
+  return edge[edge.length - 1][1];
+}
 
 const NOTES = ['made between the code', 'more soon...', 'click one', 'keep scrolling', 'by sherzybath', 'look closer'];
 
 function buildCollage(items, seed, cols) {
   const rng = rngFrom(seed);
   const phone = cols === 2;
-  const colW = phone ? 46 : 28;
-  const left0 = phone ? 3 : 7;
-  const heights = new Array(cols).fill(phone ? 4 : 3);
+  const colW = phone ? 46 : 21;
+  const left0 = phone ? 3 : 8;
+  const heights = new Array(cols).fill(phone ? 4 : 2);
   const pieces = items.map((a, i) => {
     const ratio = a.w / a.h;
     const wide = ratio > 1.1;
-    const w = phone ? (wide ? 42 + rng() * 6 : 34 + rng() * 8) : (wide ? 24 + rng() * 7 : 17 + rng() * 8);
+    const w = phone ? (wide ? 40 + rng() * 6 : 32 + rng() * 8) : (wide ? 18 + rng() * 5 : 13 + rng() * 6);
     const r = rng();
-    const frame = r < 0.55 ? 'torn' : r < 0.8 ? 'polaroid' : 'tape';
-    const extra = frame === 'polaroid' ? w * 0.3 : w * 0.08 + (phone ? 9 : 5); // strip, or label below
+    const frame = r < 0.55 ? 'torn' : r < 0.78 ? 'polaroid' : 'tape';
+    const extra = frame === 'polaroid' ? w * 0.22 : (phone ? 9 : 4.5); // strip, or label below
     const h = w / ratio + extra;
     const c = heights.indexOf(Math.min(...heights));
-    const x = left0 + c * colW + (colW - w) / 2 + (rng() - 0.5) * (phone ? 6 : 9);
-    const y = heights[c] + rng() * (phone ? 4 : 7);
-    heights[c] = y + h + (phone ? 4 : 2.5);
+    const x = left0 + c * colW + (colW - w) / 2 + (rng() - 0.5) * (phone ? 6 : 8);
+    const y = heights[c] + rng() * (phone ? 4 : 5);
+    heights[c] = y + h + (phone ? 4 : 1.5);
+    const clips = tornClips(rng);
     return {
       a, i, x, y, w, frame,
-      rot: (rng() - 0.5) * 14,
+      rot: (rng() - 0.5) * 16,
       z: 3 + Math.floor(rng() * 8),
-      clipOuter: tornClip(rng),
-      clipInner: tornClip(rng),
+      clipOuter: clips.paper,
+      clipInner: clips.photo,
+      crease: rng() < 0.4 ? `${Math.round(60 + rng() * 60)}deg` : null,
       float: { dur: 6 + rng() * 6, delay: -rng() * 10, dist: 0.5 + rng() * 0.9 },
     };
   });
@@ -82,7 +123,7 @@ function buildCollage(items, seed, cols) {
 }
 
 const useCols = () => {
-  const get = () => (window.innerWidth <= 700 ? 2 : 3);
+  const get = () => (window.innerWidth <= 700 ? 2 : 4);
   const [n, setN] = useState(get);
   useEffect(() => {
     const onResize = () => setN(get());
@@ -109,6 +150,8 @@ const Piece = ({ p, n, open }) => {
       <small>{a.medium}</small>
     </span>
   );
+  // A soft fold line across some prints, like they were kept in a pocket.
+  const crease = p.crease ? <span className='cCrease' style={{ '--crease': p.crease }} /> : null;
   let frame;
   if (p.frame === 'torn') {
     frame = (
@@ -117,6 +160,7 @@ const Piece = ({ p, n, open }) => {
           <span className='cPaper' style={{ clipPath: p.clipOuter }}>
             <span className='cInner' style={{ clipPath: p.clipInner }}>
               <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
+              {crease}
             </span>
           </span>
         </span>
@@ -126,7 +170,10 @@ const Piece = ({ p, n, open }) => {
   } else if (p.frame === 'polaroid') {
     frame = (
       <span className='cPolaroid'>
-        <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
+        <span className='cPhoto'>
+          <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
+          {crease}
+        </span>
         <span className='cStrip'><b>{a.title}</b><small>{String(p.i + 1).padStart(2, '0')}</small></span>
       </span>
     );
@@ -136,7 +183,10 @@ const Piece = ({ p, n, open }) => {
         <span className='cTaped'>
           <span className='cTape left' />
           <span className='cTape right' />
-          <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
+          <span className='cPhoto'>
+            <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
+            {crease}
+          </span>
         </span>
         {label}
       </>
