@@ -10,6 +10,11 @@ import blue from '../../Assets/Images/Art/blue.jpg';
 import bloom from '../../Assets/Images/Art/bloom.jpg';
 import saul from '../../Assets/Images/Art/saul.jpg';
 import raviel from '../../Assets/Images/Art/raviel.jpg';
+import matchstick from '../../Assets/Images/Art/matchstick.jpg';
+import aarkeinShades from '../../Assets/Images/Art/aarkein-shades.jpg';
+import aarkeinRaviel from '../../Assets/Images/Art/aarkein-raviel.jpg';
+import aarkeinScar from '../../Assets/Images/Art/aarkein-scar.jpg';
+import ravielMirror from '../../Assets/Images/Art/raviel-mirror.jpg';
 
 // `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
 // the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
@@ -22,9 +27,14 @@ export const SECTIONS = [
 const artworks = [
   { id: 'bloom',  section: 'portraits', title: 'Bloom',  medium: 'Digital portrait', note: 'Lilies over one eye.',                                      w: 780,  h: 834,  src: bloom,  bg: '#070707', fg: '#f0d4da' },
   { id: 'blue',   section: 'portraits', title: 'Blue',   medium: 'Digital portrait', note: 'Portrait on cobalt.',                                       w: 811,  h: 1154, src: blue,   bg: '#022a78', fg: '#e6ecff' },
-  { id: 'saul',   section: 'fanart',    title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
+  { id: 'matchstick', section: 'portraits', title: 'Matchstick', medium: 'Digital portrait', note: 'A lit match, head tipped back.', w: 820, h: 1154, src: matchstick, bg: '#04060c', fg: '#cfe0e6' },
+  { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
   { id: 'raviel', section: 'oc',        title: 'Raviel', medium: 'Character art',    note: 'Cover study.',                                              w: 572,  h: 873,  src: raviel, bg: '#d9d3d2', fg: '#1d2320' },
-  { id: 'duo',    section: 'oc',        title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
+  { id: 'aarkein', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Looking over his shades.', w: 432, h: 516, src: aarkeinShades, bg: '#e6e6e6', fg: '#1a1a1a' },
+  { id: 'aarkein-raviel', section: 'oc', title: 'Aarkein & Raviel', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
+  { id: 'raviel-mirror', section: 'oc', title: 'Raviel', medium: 'Digital painting', note: 'At the mirror.', w: 1266, h: 709, src: ravielMirror, bg: '#1b2838', fg: '#dde6ee' },
+  { id: 'aarkein-scar', section: 'oc', title: 'Aarkein', medium: 'Character sketch', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
+  { id: 'duo',    section: 'oc',       title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
 ];
 
 export default artworks;
