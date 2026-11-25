@@ -31,10 +31,10 @@ const artworks = [
   { id: 'matchstick', section: 'portraits', title: 'Matchstick', medium: 'Digital portrait', note: 'A lit match, head tipped back.', w: 820, h: 1154, src: matchstick, bg: '#04060c', fg: '#cfe0e6' },
   { id: 'saul',   section: 'fanart',   title: 'Saul',   medium: 'Fan art',          note: 'Better Call Saul.',                                         w: 821,  h: 1161, src: saul,   bg: '#05060f', fg: '#e05252' },
   { id: 'raviel', section: 'oc',        title: 'Raviel', medium: 'Character art',    note: 'Cover study.',                                              w: 572,  h: 873,  src: raviel, bg: '#d9d3d2', fg: '#1d2320' },
-  { id: 'aarkein', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Looking over his shades.', w: 432, h: 516, src: aarkeinShades, bg: '#e6e6e6', fg: '#1a1a1a' },
+  { id: 'aarkein', section: 'oc', title: 'Aarkein', medium: 'Final design', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
+  { id: 'aarkein-concept', section: 'oc', title: 'Aarkein', medium: 'Test concept', note: 'An early look, over his shades.', w: 432, h: 516, src: aarkeinShades, bg: '#e6e6e6', fg: '#1a1a1a' },
   { id: 'aarkein-flowers', section: 'oc', title: 'Aarkein', medium: 'Character art', note: 'Flowers in the dark.', w: 820, h: 916, src: aarkeinRaviel, bg: '#2a2a2a', fg: '#e6e6e6' },
   { id: 'raviel-mirror', section: 'oc', title: 'Raviel', medium: 'Digital painting', note: 'At the mirror.', w: 1266, h: 709, src: ravielMirror, bg: '#1b2838', fg: '#dde6ee' },
-  { id: 'aarkein-scar', section: 'oc', title: 'Aarkein', medium: 'Character sketch', note: 'The scar.', w: 791, h: 679, src: aarkeinScar, bg: '#d4d4d4', fg: '#161616' },
   { id: 'selena', section: 'oc', title: 'Selena', medium: 'Digital painting', note: 'Under the red lilies.', w: 543, h: 868, src: selena, bg: '#3e4f34', fg: '#f2e6e6' },
   { id: 'duo',    section: 'oc',      title: 'Duo',    medium: 'Digital painting', note: 'A painter, his easel and a spilled red, out in the snow.', w: 1411, h: 2000, src: duo,    bg: '#0b1622', fg: '#dfe8ee' },
 ];
