@@ -2136,6 +2136,9 @@ body{
 .cPiece{ position: absolute; }
 .cPiece:hover{ z-index: 40 !important; }
 .cHit{ all: unset; cursor: zoom-in; display: block; width: 100%; }
+.cPiece.draggable, .cPiece.draggable .cHit{ cursor: grab; }
+.cPiece.draggable:active, .cPiece.draggable:active .cHit{ cursor: grabbing; }
+.cPiece img{ -webkit-user-drag: none; }
 .cHit:focus-visible{ outline: 2px solid #f2efe8; outline-offset: 6px; }
 
 /* slow bob, each element on its own timing (set inline) */
@@ -2184,36 +2187,14 @@ body{
 .cNote{ position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; }
 .Gallery .cNote{ font-family: HomemadeApple, cursive; font-size: max(13px, 1.05vw); color: #cfcac1; }
 
-/* spinning CLICK ME stamp = shuffle */
-.cStamp{
-  all: unset;
-  position: fixed;
-  right: max(16px, 2.5vw);
-  bottom: 12vh;
-  z-index: 35;
-  width: max(96px, 8.5vw);
-  aspect-ratio: 1;
-  cursor: pointer;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cStamp:hover{ transform: scale(1.08) rotate(-6deg); }
-.cStamp:active{ transform: scale(0.95); }
-.cStamp:focus-visible{ outline: 2px solid #f2efe8; outline-offset: 4px; border-radius: 50%; }
-.cStampRing{ position: absolute; inset: 0; width: 100%; height: 100%; animation: cSpin 14s linear infinite; }
-.cStampRing text{ fill: #f2efe8; font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: 12.5px; letter-spacing: 2.4px; }
-.cStampCore{ position: absolute; inset: 22%; border-radius: 50%; background: #f2efe8; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 0.95; }
-.Gallery .cStampCore b{ font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: max(13px, 1.05vw); color: #0a0a0a; text-align: center; letter-spacing: 0.02em; }
-.Gallery .cStampCore i{ font-style: normal; font-size: max(14px, 1.2vw); color: #0a0a0a; }
-@keyframes cSpin{ to{ transform: rotate(360deg); } }
 
 @media (max-width: 700px){
   .GalleryTitle.ransom{ font-size: 15vw; }
   .cTape{ height: 4vw; top: -2vw; }
   .cStrip{ min-height: 9vw; }
-  .cStamp{ bottom: 10vh; width: 84px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .cFloat, .cStampRing{ animation: none; }
+  .cFloat{ animation: none; }
 }
 
 /* Collage title acting up (Gallery.js picks a random letter every ~0.5-2s):
@@ -2267,11 +2248,11 @@ body{
 .cEyeball{ display: block; width: 6vw; height: auto; user-select: none; pointer-events: none; }
 .cEyeball.big{ width: min(26vh, 21vw); }
 .Gallery .cRingNum{ font-family: NeueMontreal, Apercu, sans-serif; font-size: max(11px, 0.8vw); letter-spacing: 0.25em; color: #9b968d; }
-.cCue{ position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; }
+.cCue{ position: absolute; white-space: nowrap; z-index: 5; }
 .Gallery .cCue{ font-family: NeueMontreal, Apercu, sans-serif; font-weight: 700; font-size: max(12px, 1.15vw); letter-spacing: 0.04em; color: #f2efe8; }
 .Gallery .cCue b{ font-size: 1.3em; color: #f2efe8; }
-.cCue.left{ right: 100%; margin-right: 1.5vw; transform: translateY(-50%) rotate(-3deg); }
-.cCue.right{ left: 100%; margin-left: 1.5vw; transform: translateY(-50%) rotate(3deg); }
+.cCue.below{ top: 100%; left: 50%; margin-top: 4vh; transform: translateX(-50%) rotate(-2deg); }
+.Gallery .cCue b{ margin: 0 0.4em; }
 
 .cEyes{ position: absolute; top: 12%; bottom: 12%; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
 .cEyes.left{ left: 3vw; }
@@ -2295,7 +2276,7 @@ body{
   .cRingWrap{ width: 78vw; }
   .cRing text, .cRing textPath{ font-size: 66px; }
   .cEyeball.big{ width: 26vw; }
-  .cCue{ display: none; }
+  .cCue.below{ margin-top: 2vh; }
   .cEyes{ display: none; }
 }
 @media (prefers-reduced-motion: reduce){

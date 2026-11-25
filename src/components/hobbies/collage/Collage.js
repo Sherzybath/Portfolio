@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import ArtImage from '../ArtImage';
 import Doodle, { DOODLE_KINDS } from './doodles';
@@ -89,7 +89,7 @@ const floatStyle = (f) => ({
 
 const spring = { type: 'spring', stiffness: 60, damping: 15 };
 
-const Piece = ({ p, n, open }) => {
+const Piece = ({ p, open, bounds, canDrag, z, onLift }) => {
   const { a } = p;
   const label = (
     <span className='cLabel'>
@@ -131,18 +131,27 @@ const Piece = ({ p, n, open }) => {
       </>
     );
   }
+  // Drag it anywhere in its section; a short click (no real movement) still opens it.
+  const moved = useRef(false);
   return (
     <motion.div
-      className='cPiece'
-      style={{ zIndex: p.z, width: `${p.w}vw` }}
+      className={canDrag ? 'cPiece draggable' : 'cPiece'}
+      style={{ zIndex: z, width: `${p.w}vw` }}
       initial={false}
       animate={{ left: `${p.x}vw`, top: `${p.y}vw`, rotate: p.rot }}
       transition={spring}
+      drag={canDrag}
+      dragConstraints={bounds}
+      dragElastic={0.15}
+      dragTransition={{ power: 0.25, timeConstant: 260, bounceStiffness: 300, bounceDamping: 24 }}
+      whileDrag={{ scale: 1.07, rotate: p.rot * 0.3, cursor: 'grabbing' }}
+      onPointerDown={() => { moved.current = false; onLift(); }}
+      onDragStart={() => { moved.current = true; }}
     >
       <div className='cFloat' style={floatStyle(p.float)}>
         <motion.button
           className='cHit'
-          onClick={() => open(a.id)}
+          onClick={() => { if (!moved.current) open(a.id); }}
           aria-label={`Open ${a.title}`}
           initial={{ opacity: 0, scale: 0.92 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -158,10 +167,15 @@ const Piece = ({ p, n, open }) => {
 };
 
 // One section of the collage: its own scattered wall of prints, doodles and notes.
-const CollageBlock = ({ items, seed, cols, open }) => {
+const CollageBlock = ({ items, seed, cols, open, canDrag }) => {
   const { pieces, doodles, notes, height } = useMemo(() => buildCollage(items, seed, cols), [items, seed, cols]);
+  const ref = useRef(null);
+  // The piece you last grabbed comes to the top of the pile.
+  const [order, setOrder] = useState({});
+  const top = useRef(20);
+  const lift = (id) => { top.current += 1; setOrder((o) => ({ ...o, [id]: top.current })); };
   return (
-    <section className='GalleryCollage' style={{ height: `${height}vw` }}>
+    <section ref={ref} className='GalleryCollage' style={{ height: `${height}vw` }}>
       {doodles.map((d, k) => (
         <motion.div
           key={`d${k}`}
@@ -188,16 +202,31 @@ const CollageBlock = ({ items, seed, cols, open }) => {
         </motion.span>
       ))}
       {pieces.map((p) => (
-        <Piece key={p.a.id} p={p} n={items.length} open={open} />
+        <Piece key={p.a.id} p={p} open={open} bounds={ref} canDrag={canDrag} z={order[p.a.id] || p.z} onLift={() => lift(p.a.id)} />
       ))}
     </section>
   );
 };
 
-// The page: for each section, a Grit-style breaker (big rotating ring with the section name) and
-// then that section's collage. One constellation behind it all and one SHUFFLE stamp.
-export const CollageLayout = ({ items, open, seed, shuffle }) => {
+// Dragging only with a mouse/trackpad: on touch screens it would hijack scrolling (a finger on a
+// picture couldn't scroll the page), so there a tap just opens the piece.
+const useFinePointer = () => {
+  const q = '(pointer: fine)';
+  const [fine, setFine] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setFine(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return fine;
+};
+
+// The page: for each section, a breaker (ticker, ring or blinds, set per section) and then that
+// section's collage, with the drifting constellation behind it all. Pieces can be dragged around.
+export const CollageLayout = ({ items, open, seed }) => {
   const cols = useCols();
+  const canDrag = useFinePointer();
   const groups = SECTIONS
     .map((sec) => ({ sec, items: items.filter((a) => a.section === sec.id) }))
     .filter((g) => g.items.length);
@@ -208,20 +237,10 @@ export const CollageLayout = ({ items, open, seed, shuffle }) => {
       {groups.map((g, k) => (
         <React.Fragment key={g.sec.id}>
           <Breaker section={g.sec} index={k} total={groups.length} seed={seed + k * 101} />
-          <CollageBlock items={g.items} seed={seed + k * 7919} cols={cols} open={open} />
+          <CollageBlock items={g.items} seed={seed + k * 7919} cols={cols} open={open} canDrag={canDrag} />
         </React.Fragment>
       ))}
 
-      <button className='cStamp' onClick={shuffle} aria-label='Shuffle the collage'>
-        <svg viewBox='0 0 120 120' className='cStampRing' aria-hidden='true'>
-          <defs>
-            <path id='cStampPath' d='M60 60 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0' />
-          </defs>
-          {/* textLength = the ring's circumference (2π·48 ≈ 301), so the words meet exactly */}
-          <text><textPath href='#cStampPath' textLength='300' lengthAdjust='spacing'>CLICK ME · CLICK ME · CLICK ME · </textPath></text>
-        </svg>
-        <span className='cStampCore'><b>SHUF<br />FLE</b><i>→</i></span>
-      </button>
     </>
   );
 };

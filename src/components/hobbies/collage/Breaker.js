@@ -36,7 +36,9 @@ function buildCutouts(seed) {
     const kind = r < 0.22 ? 'word' : r < 0.55 ? 'sticker' : 'ink';
     // keep them out of the middle third, where the ring is
     const side = i % 2 ? 1 : -1;
-    const x = side < 0 ? 2 + rng() * 26 : 66 + rng() * 26;
+    // only the outer strips of the screen: the ring spans roughly 22-78vw, so cut-outs stay
+    // clear of its text (and of the KEEP SCROLLING cue, which now sits under the ring)
+    const x = side < 0 ? 1 + rng() * 11 : 82 + rng() * 9;
     return {
       kind,
       doodle: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
@@ -112,8 +114,7 @@ const RingBreaker = ({ section, index, total, seed }) => {
           </div>
           <span className='cRingNum'>{pad(index + 1)} / {pad(total)}</span>
         </div>
-        <span className='cCue left'>KEEP SCROLLING <b>→</b></span>
-        <span className='cCue right'><b>←</b> KEEP SCROLLING</span>
+        <span className='cCue below'><b>↓</b> KEEP SCROLLING <b>↓</b></span>
       </div>
     </section>
   );

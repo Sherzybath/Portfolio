@@ -86,8 +86,7 @@ function Gallery() {
   const [openId, setOpenId] = useState(null);
   const [selectedId, setSelectedId] = useState(ITEMS[0].id);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [seed, setSeed] = useState(20261125); // collage arrangement; SHUFFLE picks a new one
-  const shuffle = useCallback(() => setSeed(Math.floor(Math.random() * 1e9)), []);
+  const seed = 20261125; // fixed collage arrangement (change the number for a different scatter)
 
   // Fade the page colours to a piece (or back to the intro colours).
   const onTheme = useCallback((item) => {
@@ -249,7 +248,6 @@ function Gallery() {
         selectedId={selectedId}
         setSelectedId={setSelectedId}
         seed={seed}
-        shuffle={shuffle}
       />
 
       <footer className='GalleryEnd'>
