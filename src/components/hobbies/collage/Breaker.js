@@ -140,13 +140,13 @@ const TickerBreaker = ({ section, index, total }) => {
   return (
     <section ref={ref} className='cTicker' aria-label={section.title}>
       <div className='cTickerStage'>
-        <motion.div className='cStrip s1' style={{ x: x1, y: '-22vh', rotate: -7, skewX: skew }} aria-hidden='true'>
+        <motion.div className='cTickerStrip s1' style={{ x: x1, y: '-22vh', rotate: -7, skewX: skew }} aria-hidden='true'>
           {reps.map((_, k) => withEye(k))}
         </motion.div>
-        <motion.div className='cStrip s2' style={{ x: x2, y: '2vh', rotate: 5, skewX: skewBack }} aria-hidden='true'>
+        <motion.div className='cTickerStrip s2' style={{ x: x2, y: '2vh', rotate: 5, skewX: skewBack }} aria-hidden='true'>
           {reps.map((_, k) => <React.Fragment key={k}>{section.ring} ✶ </React.Fragment>)}
         </motion.div>
-        <motion.div className='cStrip s3' style={{ x: x3, y: '24vh', rotate: -3, skewX: skew }} aria-hidden='true'>
+        <motion.div className='cTickerStrip s3' style={{ x: x3, y: '24vh', rotate: -3, skewX: skew }} aria-hidden='true'>
           {reps.map((_, k) => withEye(k))}
         </motion.div>
         <span className='cBreakNum'>{pad(index + 1)} / {pad(total)} · {section.title}</span>
