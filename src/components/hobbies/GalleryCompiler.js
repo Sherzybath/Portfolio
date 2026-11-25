@@ -7,8 +7,9 @@ import CommandInputBox from '../Projects/CommandInputBox';
 import { helpProject, unhandleHelpCommand, undoLoad, onLoadAnimation } from '../../Commands';
 
 // The command box on /hobbies. Same look and behaviour as the projects one:
-// /help lists the pieces, /<piece> scrolls to it, /aboutme and /projects leave the page.
-const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHelpChange }) => {
+// /<piece> jumps to it, /aboutme and /projects leave the page. While the layout picker is on,
+// /scroll /wall /index /strip /masonry /viewer switch layouts and /help lists those instead of pieces.
+const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHelpChange, layouts = [], layout, setLayout }) => {
   const listRef = useRef(null);
   const navigate = useNavigate();
   const [isOpen, setOpen] = useState(false);
@@ -22,14 +23,19 @@ const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHe
   };
 
   const commands = {
-    '/help': () => (isHelp
-      ? unhandleHelpCommand(compilerRef, listRef, setHelp)
-      : helpProject(compilerRef, listRef, setHelp)),
+    '/help': () => {
+      if (isHelp) { unhandleHelpCommand(compilerRef, listRef, setHelp); return; }
+      if (!isOpen) onLoadAnimation(compilerRef, setOpen); // widen first so the list sits inside the panel
+      helpProject(compilerRef, listRef, setHelp);
+    },
     '/aboutme': () => navigate('/'),
     '/projects': () => navigate('/project'),
     '/top': () => jump('top'),
   };
   artworks.forEach((a) => { commands['/' + a.id] = () => jump(a.id); });
+  layouts.forEach((l) => {
+    commands['/' + l.id] = () => { undoLoad(compilerRef, setOpen, setHelp, listRef); setLayout(l.id); };
+  });
 
   return (
     <div className='compiler galleryCompiler' ref={compilerRef}>
@@ -52,12 +58,19 @@ const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHe
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
           <span>/projects</span>
         </button>
-        {artworks.map((a) => (
-          <button key={a.id} onClick={commands['/' + a.id]} className='listItem'>
-            <FontAwesomeIcon icon={currentId === a.id ? faPlus : faMinus} className='IconFA' />
-            <span className={currentId === a.id ? 'active' : ''}>/{a.title}</span>
-          </button>
-        ))}
+        {layouts.length
+          ? layouts.map((l) => (
+            <button key={l.id} onClick={commands['/' + l.id]} className='listItem'>
+              <FontAwesomeIcon icon={layout === l.id ? faPlus : faMinus} className='IconFA' />
+              <span className={layout === l.id ? 'active' : ''}>/{l.id}</span>
+            </button>
+          ))
+          : artworks.map((a) => (
+            <button key={a.id} onClick={commands['/' + a.id]} className='listItem'>
+              <FontAwesomeIcon icon={currentId === a.id ? faPlus : faMinus} className='IconFA' />
+              <span className={currentId === a.id ? 'active' : ''}>/{a.title}</span>
+            </button>
+          ))}
       </div>
     </div>
   );

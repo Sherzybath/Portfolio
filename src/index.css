@@ -1639,7 +1639,7 @@ body{
   background: var(--g-bg);
   min-height: 100vh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip, not hidden: hidden would break the sticky Strip layout */
 }
 .Gallery *{ color: var(--g-fg); }
 .galleryCompiler{
@@ -1728,16 +1728,28 @@ body{
   padding: 5vh 12vw;
   box-sizing: border-box;
 }
-.GalleryPiece img{
+.ArtImage{
   display: block;
-  max-height: 74vh;
-  max-width: min(64vw, 1100px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  box-shadow: 0 2.5vw 6vw rgba(0, 0, 0, 0.35);
+  max-width: 100%;
+  object-fit: cover; /* boxes always match the piece's ratio, so nothing is actually cropped */
   user-select: none;
+  box-sizing: border-box;
 }
+.ArtImage.shadow{ box-shadow: 0 2.5vw 6vw rgba(0, 0, 0, 0.35); }
+.ArtPlaceholder{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 14px);
+  text-align: center;
+  padding: 1em;
+  overflow: hidden;
+}
+.ArtPlaceholder span{ font-family: Canopee; font-size: max(18px, 1.6vw); letter-spacing: 0.05em; }
+.ArtPlaceholder small{ font-size: max(10px, 0.7vw); letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.6; }
 .GalleryCaption{
   display: flex;
   gap: 1.4vw;
@@ -1781,4 +1793,259 @@ body{
 }
 @media (prefers-reduced-motion: reduce){
   .GalleryTitleClip > span{ transform: none; }
+}
+
+.GalleryHero.short{ min-height: 62vh; padding-top: 10vh; }
+
+/* Layout picker (preview only) */
+.LayoutPicker{
+  position: fixed;
+  left: 50%;
+  bottom: 2.2vh;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: rgba(6, 6, 6, 0.88);
+  border: 1px solid #2a2a2a;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+}
+.LayoutPicker *{ color: #9a9a9a; }
+.LayoutPicker .lpLabel{ font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 0 10px 0 12px; opacity: 0.7; white-space: nowrap; }
+.LayoutPicker button{
+  all: unset;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #9a9a9a; /* after all:unset, or it inherits the page's theme colour */
+  transition: background 0.25s, color 0.25s;
+}
+.LayoutPicker button .num{ font-size: 10px; margin-right: 6px; opacity: 0.6; color: inherit; }
+.LayoutPicker button:hover{ color: #e0e0e0; }
+.LayoutPicker button.on{ background: #e8e2d9; color: #111; }
+.LayoutPicker button.on *{ color: #111; }
+.LayoutPicker button:focus-visible{ outline: 1px solid #e8e2d9; outline-offset: 2px; }
+
+/* 2. Wall */
+.GalleryWall{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4vh 8vw 10vh;
+}
+.GalleryWall .wallItem{
+  all: unset;
+  position: relative;
+  cursor: zoom-in;
+  display: block;
+  flex: none;
+}
+.GalleryWall .wallItem .ArtImage{ transition: filter 0.35s ease; }
+.GalleryWall .wallItem:hover .ArtImage{ filter: brightness(1.08); }
+.GalleryWall .wallLabel{
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 0.3s;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+.Gallery .GalleryWall .wallLabel{ color: #fff; }
+.GalleryWall .wallItem:hover .wallLabel,
+.GalleryWall .wallItem:focus-visible .wallLabel{ opacity: 1; }
+.GalleryWall .wallItem:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: -2px; }
+
+/* 3. Index */
+.GalleryTitles{ padding: 4vh 10vw 14vh; position: relative; }
+.GalleryTitles ol{ list-style: none; margin: 0; padding: 0; }
+.GalleryTitles li{ border-top: 1px solid color-mix(in srgb, var(--g-fg) 18%, transparent); }
+.GalleryTitles li:last-child{ border-bottom: 1px solid color-mix(in srgb, var(--g-fg) 18%, transparent); }
+.GalleryTitles button{
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 2vw;
+  width: 100%;
+  padding: 0.6vw 0;
+  opacity: 0.45;
+  transition: opacity 0.25s, padding-left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.GalleryTitles button.on,
+.GalleryTitles button:focus-visible{ opacity: 1; padding-left: 2vw; }
+.GalleryTitles .num{ font-size: max(11px, 0.8vw); letter-spacing: 0.1em; width: 3vw; }
+.GalleryTitles .name{ font-family: Canopee; font-size: max(36px, 4.8vw); line-height: 1; letter-spacing: 0.02em; }
+.GalleryTitles sup{ font-size: max(11px, 0.75vw); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+.titleFloat{
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 45; /* above the layout switcher */
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.titleFloat.on{ opacity: 1; }
+.titleFloat .ArtImage{ box-shadow: 0 2vw 5vw rgba(0, 0, 0, 0.45); }
+
+/* 4. Strip */
+.GalleryStrip{ position: relative; }
+.stripSticky{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.stripTrack{
+  display: flex;
+  align-items: flex-end;
+  gap: 5vw;
+  padding: 0 30vw 0 12vw;
+  width: max-content;
+  will-change: transform;
+}
+.stripItem{ margin: 0; display: flex; flex-direction: column; gap: 1vw; }
+.stripItem button{ all: unset; cursor: zoom-in; display: block; }
+.stripItem button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 4px; }
+.stripItem figcaption{ font-size: max(13px, 0.95vw); letter-spacing: 0.04em; }
+.stripItem figcaption .num{ font-size: max(10px, 0.7vw); opacity: 0.6; margin-right: 0.6em; }
+.stripProgress{
+  position: absolute;
+  left: 12vw;
+  right: 12vw;
+  bottom: 10vh;
+  height: 1px;
+  background: color-mix(in srgb, var(--g-fg) 20%, transparent);
+}
+.stripProgress span{ display: block; height: 100%; background: var(--g-fg); transform-origin: left; }
+
+/* 5. Masonry */
+.GalleryMasonry{
+  columns: 3;
+  column-gap: 2.4vw;
+  padding: 4vh 10vw 12vh;
+}
+.GalleryMasonry figure{
+  break-inside: avoid;
+  margin: 0 0 3vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7vw;
+}
+.GalleryMasonry button{ all: unset; cursor: zoom-in; display: block; overflow: hidden; }
+.GalleryMasonry button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 3px; }
+.GalleryMasonry button .ArtImage{ transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.GalleryMasonry button:hover .ArtImage{ transform: scale(1.02); }
+.GalleryMasonry figcaption{ display: flex; justify-content: space-between; gap: 1vw; }
+.GalleryMasonry figcaption .name{ font-size: max(13px, 0.95vw); }
+.GalleryMasonry figcaption .meta{ font-size: max(11px, 0.75vw); opacity: 0.6; letter-spacing: 0.05em; }
+
+/* 6. Viewer */
+.GalleryViewer{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 4vw;
+  padding: 2vh 6vw 10vh 9vw;
+  align-items: start;
+}
+.viewerSheet{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1vw;
+  padding-top: 4vh;
+}
+.viewerSheet button{
+  all: unset;
+  cursor: pointer;
+  position: relative;
+  height: 8.5vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--g-fg) 6%, transparent);
+  opacity: 0.55;
+  transition: opacity 0.25s;
+  overflow: hidden;
+}
+.viewerSheet button.on,
+.viewerSheet button:hover{ opacity: 1; }
+.viewerSheet button.on,
+.viewerSheet button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 3px; }
+.viewerSheet .ArtPlaceholder span{ font-size: max(11px, 0.8vw); }
+.viewerSheet .ArtPlaceholder small{ display: none; }
+.viewerSheet .num{ position: absolute; left: 4px; top: 4px; font-size: 10px; padding: 1px 5px; border-radius: 3px; background: rgba(6, 6, 6, 0.7); }
+.Gallery .viewerSheet .num{ color: #ddd; }
+.viewerStage{
+  position: sticky;
+  top: 6vh;
+  min-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4vw;
+}
+.viewerSteps{ display: flex; gap: 2vw; }
+.viewerSteps button{ all: unset; cursor: pointer; font-size: max(12px, 0.85vw); letter-spacing: 0.08em; opacity: 0.7; }
+.viewerSteps button:hover{ opacity: 1; }
+.viewerSteps button:focus-visible{ outline: 1px solid var(--g-fg); outline-offset: 3px; }
+
+/* Lightbox */
+.GalleryLightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.GalleryLightbox *{ color: var(--g-fg); }
+.GalleryLightbox .lbBody{ display: flex; flex-direction: column; align-items: center; gap: 1.2vw; }
+.GalleryLightbox .lbClose,
+.GalleryLightbox .lbStep{
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(6, 6, 6, 0.75);
+  color: #ccc;
+}
+.GalleryLightbox .lbClose{ top: 2.4vh; right: 2vw; }
+.GalleryLightbox .lbStep{ top: 50%; transform: translateY(-50%); font-size: 18px; }
+.GalleryLightbox .lbStep.prev{ left: 2vw; }
+.GalleryLightbox .lbStep.next{ right: 2vw; }
+.GalleryLightbox button:focus-visible{ outline: 1px solid #ccc; outline-offset: 2px; }
+
+@media (max-width: 700px){
+  .GalleryHero.short{ min-height: 50vh; }
+  .GalleryWall{ padding: 3vh 4vw 14vh; }
+  .GalleryTitles{ padding: 3vh 5vw 14vh; }
+  .GalleryTitles .num{ width: auto; }
+  .titleFloat{ display: none; }
+  .stripTrack{ padding: 0 20vw 0 6vw; gap: 8vw; }
+  .GalleryMasonry{ columns: 2; padding: 3vh 4vw 14vh; column-gap: 4vw; }
+  .GalleryViewer{ grid-template-columns: 1fr; padding: 2vh 4vw 14vh; }
+  .viewerSheet{ grid-template-columns: repeat(5, minmax(0, 1fr)); order: 2; }
+  .viewerSheet button{ height: 15vw; }
+  .viewerStage{ position: static; min-height: 0; }
+  .LayoutPicker .lpLabel{ display: none; }
+  .LayoutPicker{ gap: 0; padding: 3px; }
+  .LayoutPicker button{ font-size: 11.5px; padding: 6px 8px; }
+  .LayoutPicker button .num{ display: none; }
 }

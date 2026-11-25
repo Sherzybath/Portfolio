@@ -34,5 +34,29 @@ Built 2026-11-25. Direction picked from the "Hobbies Art Wall" inspiration page 
    - `bg`: take it from the painting's own background. `fg`: a text colour readable on it.
 3. Order in the array = order on the page and in the index.
 
+## Layout preview mode (2026-11-25, while Kal picks a layout)
+`Gallery.js` has three switches at the top:
+- `LAYOUT_PICKER = true`: shows the bottom "LAYOUT" switcher and the `/scroll /wall /index /strip
+  /masonry /viewer` commands. The choice lives in the URL (`/hobbies?v=wall`).
+- `USE_PLACEHOLDERS = true`: pads the real art with 10 dashed "Untitled" boxes from
+  `placeholders.js`, so every layout looks like ~15 pieces.
+- `DEFAULT_LAYOUT`: the layout used without `?v=`.
+
+The six layouts live in `Layouts.js` (one component each, same props). Shared pieces:
+`ArtImage.js` (an image, or a placeholder box, always at the piece's true ratio) and `Lightbox.js`.
+
+| Layout | What it is |
+| --- | --- |
+| `scroll` | One piece per screen, left numbered index, colours follow the piece in view |
+| `wall` | Justified rows, true shapes, click opens the lightbox |
+| `index` | Huge stacked titles, hover floats the piece by the cursor |
+| `strip` | Sticky section; scrolling slides a row of pieces sideways |
+| `masonry` | Three loose columns with captions |
+| `viewer` | Contact sheet on the left, one big piece on the right, arrow keys step |
+
+**When a layout is picked:** set `DEFAULT_LAYOUT` to it, set `LAYOUT_PICKER` and
+`USE_PLACEHOLDERS` to false, and (optionally) delete the unused layouts from `Layouts.js`, the
+`placeholders.js` file and the `.LayoutPicker` CSS.
+
 ## Current pieces (working titles, rename freely)
 Duo, Blue, Bloom, Saul (Better Call Saul fan art), Raviel.

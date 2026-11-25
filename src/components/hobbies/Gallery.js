@@ -1,44 +1,62 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { motion } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import Transition from '../../Transition';
 import GalleryCompiler from './GalleryCompiler';
+import Lightbox from './Lightbox';
 import artworks from './artworks';
+import placeholders from './placeholders';
+import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLayout, ViewerLayout } from './Layouts';
 
-// /hobbies: one big gallery. Every piece gets its own screen, shown large and uncropped,
-// one after another. The page colours follow whichever piece is in view (like the
-// per-project themes on /project), and a sticky index on the left shows where you are.
+// /hobbies: the art gallery.
+// PREVIEW MODE: while Kal picks a layout, the page shows all six layouts (switch at the bottom,
+// with ?v=<layout> in the URL or /<layout> in the command box) and pads the real art with blank
+// placeholders so it looks like ~15 pieces. When a layout is chosen: set LAYOUT_PICKER to false,
+// set DEFAULT_LAYOUT, and drop the placeholders (USE_PLACEHOLDERS = false).
+const LAYOUT_PICKER = true;
+const USE_PLACEHOLDERS = true;
+const DEFAULT_LAYOUT = 'scroll';
+
 const INTRO = { bg: '#1a1a1a', fg: '#e8e2d9' };
 const pad = (n) => String(n).padStart(2, '0');
+
+// Real pieces first-ish, placeholders mixed in, so the layouts look like a lived-in portfolio.
+function buildItems() {
+  if (!USE_PLACEHOLDERS) return artworks;
+  const out = [];
+  const real = [...artworks];
+  const fake = [...placeholders];
+  const pattern = 'RFRFFRFRFFRFFFF'; // R = real piece, F = placeholder
+  for (const c of pattern) {
+    const next = c === 'R' ? real.shift() || fake.shift() : fake.shift() || real.shift();
+    if (next) out.push(next);
+  }
+  return out.concat(real, fake);
+}
+const ITEMS = buildItems();
+const VIEWS = { scroll: ScrollLayout, wall: WallLayout, index: IndexLayout, strip: StripLayout, masonry: MasonryLayout, viewer: ViewerLayout };
 
 function Gallery() {
   const boardRef = useRef(null);
   const compilerRef = useRef(null);
+  const heroRef = useRef(null);
   const titleRef = useRef([]);
   const pieceRefs = useRef({});
+  const [params, setParams] = useSearchParams();
+  const layout = LAYOUT_PICKER && VIEWS[params.get('v')] ? params.get('v') : DEFAULT_LAYOUT;
   const [currentId, setCurrentId] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [selectedId, setSelectedId] = useState(ITEMS[0].id);
   const [helpOpen, setHelpOpen] = useState(false);
 
-  // Fade the page colours to the piece in view.
-  useEffect(() => {
-    const t = artworks.find((a) => a.id === currentId) || INTRO;
-    gsap.to(boardRef.current, { '--g-bg': t.bg, '--g-fg': t.fg, duration: 0.8, ease: 'power2.out' });
-  }, [currentId]);
-
-  // Track which piece is mostly on screen.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setCurrentId(e.target.dataset.id === 'top' ? null : e.target.dataset.id);
-        });
-      },
-      { rootMargin: '-45% 0px -45% 0px' } // the piece crossing the middle of the screen wins
-    );
-    Object.values(pieceRefs.current).forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+  // Fade the page colours to a piece (or back to the intro colours).
+  const onTheme = useCallback((item) => {
+    setCurrentId(item ? item.id : null);
+    const t = item || INTRO;
+    gsap.to(boardRef.current, { '--g-bg': t.bg, '--g-fg': t.fg, duration: 0.7, ease: 'power2.out', overwrite: true });
   }, []);
+
+  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // Intro: title letters rise in, compiler fades in.
   useEffect(() => {
@@ -48,16 +66,42 @@ function Gallery() {
     return () => tl.kill();
   }, []);
 
-  const scrollToPiece = (id) => {
-    const el = pieceRefs.current[id];
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const setLayout = (id) => {
+    setOpenId(null);
+    onTheme(null);
+    setParams({ v: id });
+    // Land just under the intro so the new layout is in view.
+    requestAnimationFrame(() => {
+      const h = heroRef.current ? heroRef.current.offsetHeight : 0;
+      window.scrollTo({ top: h, behavior: 'smooth' });
+    });
   };
 
-  return (
-    <div ref={boardRef} className={helpOpen ? 'Gallery helpOpen' : 'Gallery'}>
-      <GalleryCompiler compilerRef={compilerRef} artworks={artworks} currentId={currentId} scrollToPiece={scrollToPiece} onHelpChange={setHelpOpen} />
+  // Command-box jump to a piece: scroll in Scroll, select in Viewer, open the lightbox elsewhere.
+  const goTo = (id) => {
+    if (id === 'top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (layout === 'scroll') pieceRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else if (layout === 'viewer') setSelectedId(id);
+    else setOpenId(id);
+  };
 
-      <header className='GalleryHero' data-id='top' ref={(el) => (pieceRefs.current.top = el)}>
+  const View = VIEWS[layout];
+  const shortHero = layout !== 'scroll';
+
+  return (
+    <div ref={boardRef} className={`Gallery layout-${layout}${helpOpen ? ' helpOpen' : ''}`}>
+      <GalleryCompiler
+        compilerRef={compilerRef}
+        artworks={artworks}
+        currentId={currentId}
+        scrollToPiece={goTo}
+        onHelpChange={setHelpOpen}
+        layouts={LAYOUT_PICKER ? LAYOUTS : []}
+        layout={layout}
+        setLayout={setLayout}
+      />
+
+      <header ref={heroRef} className={shortHero ? 'GalleryHero short' : 'GalleryHero'}>
         <h1 className='GalleryTitle' aria-label='Gallery'>
           {'GALLERY'.split('').map((c, i) => (
             <span key={i} className='GalleryTitleClip'>
@@ -66,44 +110,36 @@ function Gallery() {
           ))}
         </h1>
         <p className='GalleryIntro'>Drawings and digital paintings, made between the code. Scroll, or type a piece's name in the box.</p>
-        <span className='GalleryCount'>{pad(artworks.length)} pieces</span>
+        <span className='GalleryCount'>{pad(ITEMS.length)} pieces</span>
       </header>
 
-      <nav className='GalleryIndex' aria-label='Pieces'>
-        {artworks.map((a, i) => (
-          <button key={a.id} className={currentId === a.id ? 'on' : ''} onClick={() => scrollToPiece(a.id)}>
-            <span className='num'>{pad(i + 1)}</span>
-            <span className='name'>{a.title}</span>
-          </button>
-        ))}
-      </nav>
-
-      {artworks.map((a, i) => (
-        <section key={a.id} className='GalleryPiece' data-id={a.id} ref={(el) => (pieceRefs.current[a.id] = el)}>
-          <motion.img
-            src={a.src}
-            width={a.w}
-            height={a.h}
-            alt={`${a.title}: ${a.note}`}
-            loading={i < 2 ? 'eager' : 'lazy'}
-            initial={{ opacity: 0, y: 60, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-            draggable='false'
-          />
-          <div className='GalleryCaption'>
-            <span className='num'>{pad(i + 1)} / {pad(artworks.length)}</span>
-            <span className='name'>{a.title}</span>
-            <span className='meta'>{a.medium} · {a.note}</span>
-          </div>
-        </section>
-      ))}
+      <View
+        items={ITEMS}
+        onTheme={onTheme}
+        open={setOpenId}
+        pieceRefs={pieceRefs}
+        currentId={currentId}
+        selectedId={selectedId}
+        setSelectedId={setSelectedId}
+      />
 
       <footer className='GalleryEnd'>
         <span>That's all for now.</span>
-        <button onClick={() => scrollToPiece('top')}>Back to the top</button>
+        <button onClick={() => goTo('top')}>Back to the top</button>
       </footer>
+
+      <Lightbox items={ITEMS} openId={openId} setOpenId={setOpenId} />
+
+      {LAYOUT_PICKER && (
+        <nav className='LayoutPicker' aria-label='Preview layouts'>
+          <span className='lpLabel'>Layout</span>
+          {LAYOUTS.map((l, i) => (
+            <button key={l.id} className={layout === l.id ? 'on' : ''} onClick={() => setLayout(l.id)} title={l.hint}>
+              <span className='num'>{i + 1}</span>{l.label}
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }
