@@ -198,7 +198,6 @@ function Gallery() {
     <div ref={boardRef} className={`Gallery layout-${layout}${helpOpen ? ' helpOpen' : ''}`}>
       <GalleryCompiler
         compilerRef={compilerRef}
-        artworks={artworks}
         currentId={currentId}
         scrollToPiece={goTo}
         onHelpChange={setHelpOpen}

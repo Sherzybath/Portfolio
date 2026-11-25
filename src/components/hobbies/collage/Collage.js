@@ -238,6 +238,7 @@ export const CollageLayout = ({ items, open, seed }) => {
       <Constellation />
       {groups.map((g, k) => (
         <React.Fragment key={g.sec.id}>
+          <div id={`section-${g.sec.id}`} className='cSectionAnchor' aria-hidden='true' />
           <Breaker section={g.sec} index={k} total={groups.length} seed={seed + k * 101} />
           <CollageBlock items={g.items} seed={seed + k * 7919} cols={cols} open={open} canDrag={canDrag} />
         </React.Fragment>

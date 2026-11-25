@@ -6,10 +6,18 @@ import { useNavigate } from 'react-router-dom';
 import CommandInputBox from '../Projects/CommandInputBox';
 import { helpProject, unhandleHelpCommand, undoLoad, onLoadAnimation } from '../../Commands';
 
+import { SECTIONS } from './artworks';
+
 // The command box on /hobbies. Same look and behaviour as the projects one:
-// /<piece> jumps to it, /aboutme and /projects leave the page. While the layout picker is on,
-// /scroll /wall /index /strip /masonry /viewer switch layouts and /help lists those instead of pieces.
-const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHelpChange, layouts = [], layout, setLayout }) => {
+// /oc /portraits /fanart scroll to that section, /top back up, /aboutme and /projects leave the
+// page. (Pieces have no commands of their own: there are too many.) While the layout picker is
+// on, /scroll /wall /index /strip /masonry /viewer switch layouts and /help lists those.
+const goToSection = (id) => {
+  const el = document.getElementById(`section-${id}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+const GalleryCompiler = ({ compilerRef, scrollToPiece, onHelpChange, layouts = [], layout, setLayout }) => {
   const listRef = useRef(null);
   const navigate = useNavigate();
   const [isOpen, setOpen] = useState(false);
@@ -32,7 +40,9 @@ const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHe
     '/projects': () => navigate('/project'),
     '/top': () => jump('top'),
   };
-  artworks.forEach((a) => { commands['/' + a.id] = () => jump(a.id); });
+  SECTIONS.forEach((sec) => {
+    commands['/' + sec.id] = () => { undoLoad(compilerRef, setOpen, setHelp, listRef); goToSection(sec.id); };
+  });
   layouts.forEach((l) => {
     commands['/' + l.id] = () => { undoLoad(compilerRef, setOpen, setHelp, listRef); setLayout(l.id); };
   });
@@ -65,10 +75,10 @@ const GalleryCompiler = ({ compilerRef, artworks, currentId, scrollToPiece, onHe
               <span className={layout === l.id ? 'active' : ''}>/{l.id}</span>
             </button>
           ))
-          : artworks.map((a) => (
-            <button key={a.id} onClick={commands['/' + a.id]} className='listItem'>
-              <FontAwesomeIcon icon={currentId === a.id ? faPlus : faMinus} className='IconFA' />
-              <span className={currentId === a.id ? 'active' : ''}>/{a.title}</span>
+          : SECTIONS.map((sec) => (
+            <button key={sec.id} onClick={commands['/' + sec.id]} className='listItem'>
+              <FontAwesomeIcon icon={faMinus} className='IconFA' />
+              <span>/{sec.id}</span>
             </button>
           ))}
       </div>
