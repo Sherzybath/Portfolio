@@ -14,7 +14,7 @@ import CollageLayout from './collage/Collage';
 // with ?v=<layout> in the URL or /<layout> in the command box) and pads the real art with blank
 // placeholders so it looks like ~15 pieces. When a layout is chosen: set LAYOUT_PICKER to false,
 // set DEFAULT_LAYOUT, and drop the placeholders (USE_PLACEHOLDERS = false).
-const LAYOUT_PICKER = true;
+const LAYOUT_PICKER = false;
 const USE_PLACEHOLDERS = true;
 const DEFAULT_LAYOUT = 'collage';
 

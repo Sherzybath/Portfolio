@@ -34,7 +34,14 @@ Built 2026-11-25. Direction picked from the "Hobbies Art Wall" inspiration page 
    - `bg`: take it from the painting's own background. `fg`: a text colour readable on it.
 3. Order in the array = order on the page and in the index.
 
-## Layout preview mode (2026-11-25, while Kal picks a layout)
+## Status (2026-11-25): collage is final
+Kal picked the **collage** layout. `LAYOUT_PICKER` is now `false` (no switcher, no layout commands,
+`?v=` ignored) and `DEFAULT_LAYOUT = 'collage'`. Placeholders are still on until there's more real
+art. The other layouts are still in `Layouts.js` but unused; they can be deleted.
+Sections: `SECTIONS` + `section` per piece in `artworks.js`; each section gets a breaker
+(`collage/Breaker.js`) before its collage wall.
+
+## Layout preview mode (history: how the layout was picked)
 `Gallery.js` has three switches at the top:
 - `LAYOUT_PICKER = true`: shows the bottom "LAYOUT" switcher and the `/scroll /wall /index /strip
   /masonry /viewer` commands. The choice lives in the URL (`/hobbies?v=wall`).
