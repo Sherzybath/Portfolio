@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useVelocity, useSpring } from 'framer-motion';
 import Doodle, { DOODLE_KINDS } from './doodles';
 import irisImg from '../../../Assets/Images/Art/eyes/iris.png';
 
@@ -68,7 +68,7 @@ const Cutout = ({ c, progress }) => {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-const Breaker = ({ section, index, total, seed }) => {
+const RingBreaker = ({ section, index, total, seed }) => {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const ringRotate = useTransform(scrollYProgress, [0, 1], [-90, 90]);
@@ -117,6 +117,78 @@ const Breaker = ({ section, index, total, seed }) => {
       </div>
     </section>
   );
+};
+
+/* TICKER: three giant strips of the section name cross the screen at angles and slide in
+   opposite directions as you scroll; the faster you scroll, the harder they lean. */
+const TickerBreaker = ({ section, index, total }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const { scrollY } = useScroll();
+  const lean = useSpring(useVelocity(scrollY), { damping: 40, stiffness: 300 });
+  const skew = useTransform(lean, [-2500, 2500], [14, -14], { clamp: true });
+  const skewBack = useTransform(skew, (v) => -v);
+  const x1 = useTransform(scrollYProgress, [0, 1], ['0vw', '-60vw']);
+  const x2 = useTransform(scrollYProgress, [0, 1], ['-60vw', '0vw']);
+  const x3 = useTransform(scrollYProgress, [0, 1], ['0vw', '-40vw']);
+  const reps = Array.from({ length: 6 });
+  const withEye = (k) => (
+    <React.Fragment key={k}>
+      {section.ring}<Eyeball className='inStrip' />
+    </React.Fragment>
+  );
+  return (
+    <section ref={ref} className='cTicker' aria-label={section.title}>
+      <div className='cTickerStage'>
+        <motion.div className='cStrip s1' style={{ x: x1, y: '-22vh', rotate: -7, skewX: skew }} aria-hidden='true'>
+          {reps.map((_, k) => withEye(k))}
+        </motion.div>
+        <motion.div className='cStrip s2' style={{ x: x2, y: '2vh', rotate: 5, skewX: skewBack }} aria-hidden='true'>
+          {reps.map((_, k) => <React.Fragment key={k}>{section.ring} ✶ </React.Fragment>)}
+        </motion.div>
+        <motion.div className='cStrip s3' style={{ x: x3, y: '24vh', rotate: -3, skewX: skew }} aria-hidden='true'>
+          {reps.map((_, k) => withEye(k))}
+        </motion.div>
+        <span className='cBreakNum'>{pad(index + 1)} / {pad(total)} · {section.title}</span>
+      </div>
+    </section>
+  );
+};
+
+/* BLINDS: cream paper strips drop one after another to cover the screen (flipping the title's
+   colours), then lift away again. */
+const BLIND_COUNT = 9;
+const Blind = ({ i, progress }) => {
+  const scaleY = useTransform(progress, (p) => {
+    const down = Math.max(0, Math.min(1, (p - 0.12 - i * 0.025) / 0.2));
+    const up = Math.max(0, Math.min(1, (p - 0.58 - i * 0.025) / 0.2));
+    return up > 0 ? 1 - up : down;
+  });
+  const originY = useTransform(progress, (p) => (p - 0.58 - i * 0.025 > 0 ? 1 : 0));
+  return <motion.i style={{ scaleY, originY }} />;
+};
+
+const BlindsBreaker = ({ section, index, total }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  return (
+    <section ref={ref} className='cBlindsBreaker' aria-label={section.title}>
+      <div className='cTickerStage'>
+        <div className='cBlinds' aria-hidden='true'>
+          {Array.from({ length: BLIND_COUNT }, (_, i) => <Blind key={i} i={i} progress={scrollYProgress} />)}
+        </div>
+        <div className='cBlindsTitle'>{section.ring}</div>
+        <Eyeball className='blindsEye' />
+        <span className='cBreakNum'>{pad(index + 1)} / {pad(total)} · {section.title}</span>
+      </div>
+    </section>
+  );
+};
+
+const Breaker = (props) => {
+  if (props.section.breaker === 'ticker') return <TickerBreaker {...props} />;
+  if (props.section.breaker === 'blinds') return <BlindsBreaker {...props} />;
+  return <RingBreaker {...props} />;
 };
 
 export default Breaker;

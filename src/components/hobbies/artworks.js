@@ -11,11 +11,12 @@ import bloom from '../../Assets/Images/Art/bloom.jpg';
 import saul from '../../Assets/Images/Art/saul.jpg';
 import raviel from '../../Assets/Images/Art/raviel.jpg';
 
-// `ring` is the text that runs round the breaker before the section.
+// `ring` is the section's name as the breaker shows it; `breaker` picks the breaker style before
+// the section: 'ticker' (diagonal strips), 'ring' (rotating ring round the eye) or 'blinds'.
 export const SECTIONS = [
-  { id: 'portraits', title: 'Portraits', ring: 'PORTRAITS' },
-  { id: 'fanart', title: 'Fan Art', ring: 'FAN ART' },
-  { id: 'oc', title: 'OC', ring: 'ORIGINAL CHARACTERS' },
+  { id: 'portraits', title: 'Portraits', ring: 'PORTRAITS', breaker: 'ticker' },
+  { id: 'fanart', title: 'Fan Art', ring: 'FAN ART', breaker: 'ring' },
+  { id: 'oc', title: 'OC', ring: 'ORIGINAL CHARACTERS', breaker: 'blinds' },
 ];
 
 const artworks = [

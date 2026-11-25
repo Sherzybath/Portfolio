@@ -39,7 +39,12 @@ Kal picked the **collage** layout. `LAYOUT_PICKER` is now `false` (no switcher, 
 `?v=` ignored) and `DEFAULT_LAYOUT = 'collage'`. Placeholders are still on until there's more real
 art. The other layouts are still in `Layouts.js` but unused; they can be deleted.
 Sections: `SECTIONS` + `section` per piece in `artworks.js`; each section gets a breaker
-(`collage/Breaker.js`) before its collage wall.
+(`collage/Breaker.js`) before its collage wall. `breaker` on a section picks the style:
+- `ticker` (Portraits): three diagonal strips of the name, slide with scroll, lean with scroll speed.
+- `ring` (Fan Art): the name round a rotating ring, iris in the middle, floating iris columns,
+  drifting cut-outs.
+- `blinds` (OC): cream paper strips drop and lift, flipping the title's colours.
+The eye everywhere is `Assets/Images/Art/eyes/iris.png` (T. Milton, 1811, public domain; see SOURCE.txt).
 
 ## Layout preview mode (history: how the layout was picked)
 `Gallery.js` has three switches at the top:
