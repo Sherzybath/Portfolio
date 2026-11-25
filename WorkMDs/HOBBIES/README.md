@@ -1,6 +1,6 @@
 # Hobbies (art gallery)
 
-Route `/hobbies`. Kal's art portfolio: one big vertical gallery, one piece per screen.
+Route `/gallery` (renamed from `/hobbies` on 2026-11-26; `/hobbies` redirects). Kal's art portfolio: one big vertical gallery, one piece per screen.
 Built 2026-11-25. Direction picked from the "Hobbies Art Wall" inspiration page (concept D,
 "one at a time", stretched into a single long gallery).
 

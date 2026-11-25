@@ -8,7 +8,7 @@ import artworks, { SECTIONS } from './artworks';
 import { LAYOUTS, ScrollLayout, WallLayout, IndexLayout, StripLayout, MasonryLayout, ViewerLayout } from './Layouts';
 import CollageLayout from './collage/Collage';
 
-// /hobbies: the art gallery. The collage layout is final; LAYOUT_PICKER (off) brings back the
+// /gallery: the art gallery. The collage layout is final; LAYOUT_PICKER (off) brings back the
 // old layout switcher (?v=<layout>, /<layout> commands) if it's ever needed again.
 const LAYOUT_PICKER = false;
 const DEFAULT_LAYOUT = 'collage';

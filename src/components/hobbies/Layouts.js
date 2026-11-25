@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import ArtImage, { fitHeight } from './ArtImage';
 
-// The six /hobbies layouts. Each gets the same props:
+// The six /gallery layouts. Each gets the same props:
 //   items     every piece in order (real art + placeholders while previewing)
 //   onTheme   call with a piece to tint the page in its colours, or null for the default
 //   open      open the lightbox on a piece id

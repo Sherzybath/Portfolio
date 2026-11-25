@@ -15,7 +15,9 @@ function App() {
           <Routes location={location} key={location.pathname}>
             <Route index element={<Base />} />
             <Route path="/project" element={<Project />} />
-            <Route path="/hobbies" element={<Gallery />} />
+            <Route path="/gallery" element={<Gallery />} />
+            {/* old address, kept so existing links still work */}
+            <Route path="/hobbies" element={<Navigate to="/gallery" replace />} />
             <Route path="/test" element={<Test />} />
             <Route path="/List" element={<Fork />} />
             <Route path="/Face" element={<FaceScan />} />

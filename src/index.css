@@ -21,7 +21,7 @@
   src: url("./Assets/Fonts/Blanquotey.ttf");
 }
 /* Homemade Apple (cursive handwriting, Apache License 2.0, see Assets/Fonts/HomemadeApple/LICENSE.txt).
-   Latin-only subset. Used for the titles written on the /hobbies polaroids. */
+   Latin-only subset. Used for the titles written on the /gallery polaroids. */
 @font-face {
   font-family: HomemadeApple;
   src: url("./Assets/Fonts/HomemadeApple/HomemadeApple.woff2") format("woff2");
@@ -1639,7 +1639,7 @@ body{
 /* #b692a1 */
 
 
-/* HOBBIES GALLERY (/hobbies) */
+/* GALLERY (/gallery) */
 /* One big gallery: each piece gets its own screen, the page colours follow the piece in view. */
 .Gallery{
   --g-bg: #1a1a1a;

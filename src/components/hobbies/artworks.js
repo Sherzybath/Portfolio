@@ -1,4 +1,4 @@
-// The artworks shown on /hobbies, grouped into SECTIONS (in page order).
+// The artworks shown on /gallery, grouped into SECTIONS (in page order).
 // To add a piece: drop a web-sized JPG (about 2000px on the long side, under ~400KB) into
 // src/Assets/Images/Art/, import it here and add an entry with:
 //   section   which SECTIONS id it belongs to

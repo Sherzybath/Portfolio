@@ -27,7 +27,8 @@ const Compiler = ({ compilerRef, infoBoxRefs, boardRef, isPlus, setPlus,  isHelp
       }
     },
     '/projects': () => handleTransitionProjects(navigate),
-    '/hobbies': () => navigate('/hobbies'),
+    '/gallery': () => navigate('/gallery'),
+    '/hobbies': () => navigate('/gallery'), // old name, still accepted
 
   };
   
@@ -52,9 +53,9 @@ const Compiler = ({ compilerRef, infoBoxRefs, boardRef, isPlus, setPlus,  isHelp
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
           <span>/projects</span>
         </button>
-        <button onClick={commands['/hobbies']} className='listItem'>
+        <button onClick={commands['/gallery']} className='listItem'>
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
-          <span>/hobbies</span>
+          <span>/gallery</span>
         </button>
         <button className='listItem'>
           <FontAwesomeIcon icon={faMinus} className='IconFA' />

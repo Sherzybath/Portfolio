@@ -8,7 +8,7 @@ import { helpProject, unhandleHelpCommand, undoLoad, onLoadAnimation } from '../
 
 import { SECTIONS } from './artworks';
 
-// The command box on /hobbies. Same look and behaviour as the projects one:
+// The command box on /gallery. Same look and behaviour as the projects one:
 // /oc /portraits /fanart scroll to that section, /top back up, /aboutme and /projects leave the
 // page. (Pieces have no commands of their own: there are too many.) While the layout picker is
 // on, /scroll /wall /index /strip /masonry /viewer switch layouts and /help lists those.
