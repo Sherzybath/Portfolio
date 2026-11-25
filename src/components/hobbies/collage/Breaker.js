@@ -1,6 +1,12 @@
 import React, { useMemo, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import Doodle, { DOODLE_KINDS, Eyeball } from './doodles';
+import Doodle, { DOODLE_KINDS } from './doodles';
+import irisImg from '../../../Assets/Images/Art/eyes/iris.png';
+
+// The eye: a 1811 public-domain engraving (see Assets/Images/Art/eyes/SOURCE.txt), white ink on transparent.
+const Eyeball = ({ className = '', style }) => (
+  <img src={irisImg} alt='' className={`cEyeball ${className}`} style={style} draggable='false' />
+);
 
 // Section breaker (Grit Pictures' "PLAY OUR SHOWREEL" ring, made ours): the section's name runs
 // round a big ring that turns as you scroll past, an eyeball sits in the middle with

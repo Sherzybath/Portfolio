@@ -34,36 +34,6 @@ export const DOODLES = {
   moon: <path {...stroke} d="M62 10 C34 14 20 40 26 62 C32 84 58 94 80 84 C58 82 44 66 44 46 C44 30 52 16 62 10 Z" />,
 };
 
-// A filled eyeball with veins (the breaker's centrepiece and its floating side columns).
-// Not in DOODLE_KINDS, so it isn't scattered randomly in the collages.
-export const EYEBALL = (
-  <g>
-    <circle cx="50" cy="50" r="44" fill="#f2efe8" stroke="#0a0a0a" strokeWidth="2.5" />
-    <g fill="none" stroke="#7a2a2a" strokeWidth="1.3" strokeLinecap="round" opacity="0.75">
-      <path d="M8 46 C18 44 22 50 30 47 M30 47 C33 44 36 45 38 43" />
-      <path d="M12 70 C20 66 24 70 31 63" />
-      <path d="M92 40 C83 42 80 36 72 39 M72 39 C69 36 66 38 64 36" />
-      <path d="M86 72 C79 68 75 72 69 64" />
-      <path d="M50 7 C49 14 53 17 50 24" />
-    </g>
-    <circle cx="50" cy="50" r="21" fill="#2b2b2b" stroke="#0a0a0a" strokeWidth="2" />
-    <g stroke="#6b6b6b" strokeWidth="1.1">
-      {Array.from({ length: 18 }, (_, i) => {
-        const a = (i / 18) * Math.PI * 2;
-        return <line key={i} x1={50 + Math.cos(a) * 9} y1={50 + Math.sin(a) * 9} x2={50 + Math.cos(a) * 19} y2={50 + Math.sin(a) * 19} />;
-      })}
-    </g>
-    <circle cx="50" cy="50" r="9" fill="#050505" />
-    <circle cx="44" cy="43" r="4" fill="#f2efe8" />
-  </g>
-);
-
-export const Eyeball = ({ className = '', style }) => (
-  <svg className={`cEyeball ${className}`} viewBox="0 0 100 100" style={style} aria-hidden="true" focusable="false">
-    {EYEBALL}
-  </svg>
-);
-
 export const DOODLE_KINDS = Object.keys(DOODLES);
 
 const Doodle = ({ kind, style, className = '' }) => (
