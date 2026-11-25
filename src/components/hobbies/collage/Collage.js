@@ -36,48 +36,69 @@ const walk = (rng, amp, ch) => {
     v = Math.max(0, Math.min(amp, v));
     const drift = ch.slope * (t / 100) + ch.curve * Math.sin((t / 100) * Math.PI * ch.waves + ch.phase);
     const fibre = rng() < ch.fibres ? rng() * amp * 0.45 : 0;
-    out.push([t, Math.max(0, Math.min(amp * 1.4, v * 0.7 + drift + fibre))]);
+    out.push([t, Math.max(0, Math.min(amp * 1.6, v * 0.6 + Math.abs(drift) + fibre))]);
   }
   const last = out[out.length - 1];
   if (last[0] < 100) out.push([100, last[1]]);
   return out;
 };
 
-const tearCharacter = (rng) => ({
+// depth = how far (in % of the print) the tear may bite in. Deep tears also slant or bow across
+// the print, so some take a whole diagonal chunk or a corner off.
+const tearCharacter = (rng, depth) => ({
   step: 0.5 + rng() * 1.6,
-  jitter: 0.25 + rng() * 0.5,
-  slope: (rng() - 0.3) * 3,
-  curve: rng() * 1.6,
-  waves: 0.5 + rng() * 1.5,
+  jitter: 0.2 + rng() * 0.45,
+  slope: (rng() - 0.5) * depth * 1.1,
+  curve: rng() * depth * 0.45,
+  waves: 0.4 + rng() * 1.2,
   phase: rng() * Math.PI * 2,
-  fibres: 0.02 + rng() * 0.1,
+  fibres: 0.03 + rng() * 0.1,
 });
 
-const tornClips = (rng) => {
+// How deep tears may go for a piece, in % of the print. Set per artwork with `tear` in
+// artworks.js: 'deep' for pieces with lots of empty background, 'light' for busy, detailed ones.
+// Placeholders tear deep.
+const TEAR_DEPTH = { light: [1.5, 3.5], medium: [3.5, 8], deep: [7, 15] };
+
+const tornClips = (rng, tear = 'medium') => {
   // which sides are torn: 0 top, 1 right, 2 bottom, 3 left
   const first = Math.floor(rng() * 4);
   const torn = [false, false, false, false];
   torn[first] = true;
   if (rng() < 0.5) torn[(first + (rng() < 0.5 ? 1 : 3)) % 4] = true;
 
-  const paperEdge = torn.map((t) => (t ? walk(rng, 2.5 + rng() * 3.5, tearCharacter(rng)) : null));
-  const rim = torn.map(() => 1.2 + rng() * 2);
+  const [dMin, dMax] = TEAR_DEPTH[tear] || TEAR_DEPTH.medium;
+  const paperEdge = torn.map((t) => {
+    if (!t) return null;
+    const depth = dMin + rng() * (dMax - dMin);
+    return walk(rng, depth, tearCharacter(rng, depth));
+  });
+  const rimMax = tear === 'light' ? 1.6 : 2.4;
+  const rim = torn.map(() => 1.1 + rng() * rimMax);
   const photoEdge = torn.map((t, s) => (t
-    ? walk(rng, 1.4 + rng() * 0.8, tearCharacter(rng)).map(([u, o]) => [u, rim[s] + o + paperEdgeAt(paperEdge[s], u)])
+    ? walk(rng, 1.4 + rng() * 1.2, tearCharacter(rng, 2)).map(([u, o]) => [u, rim[s] + o + paperEdgeAt(paperEdge[s], u)])
     : null));
 
-  // Clean (scissor-cut) sides start and end exactly where the neighbouring tear meets the corner,
-  // so there is no little spike at the corner. Corners: side 0 top (u: left->right), 1 right
-  // (u: top->bottom), 2 bottom (u: left->right), 3 left (u: top->bottom).
+  // Make every corner meet cleanly: each side (torn or scissor-cut) starts and ends where its
+  // neighbour's edge sits at that corner, so no sliver pokes out to the original corner.
+  // Sides: 0 top (u: left->right), 1 right (u: top->bottom), 2 bottom (u: left->right),
+  // 3 left (u: top->bottom).
   const at = (edges, side, u) => (edges[side] ? paperEdgeAt(edges[side], u) : 0);
-  const fillClean = (edges) => {
+  const trimEdge = (edge, a, b) => {
+    const lo = a;
+    const hi = 100 - b;
+    const inside = edge.filter(([u]) => u > lo && u < hi);
+    return [[lo, paperEdgeAt(edge, lo)], ...inside, [hi, paperEdgeAt(edge, hi)]];
+  };
+  const fitCorners = (raw) => {
+    const edges = raw.map((e) => e || [[0, 0], [100, 0]]);
     const trims = [
-      [at(edges, 3, 0), at(edges, 1, 0)], // top: from left side at its top, to right side at its top
-      [at(edges, 0, 100), at(edges, 2, 100)], // right: from top's right end, to bottom's right end
-      [at(edges, 3, 100), at(edges, 1, 100)], // bottom: from left side's bottom, to right side's bottom
-      [at(edges, 0, 0), at(edges, 2, 0)], // left: from top's left end, to bottom's left end
+      [at(raw, 3, 0), at(raw, 1, 0)], // top: from left side's top end, to right side's top end
+      [at(raw, 0, 100), at(raw, 2, 100)], // right: from top's right end, to bottom's right end
+      [at(raw, 3, 100), at(raw, 1, 100)], // bottom: from left side's bottom end, to right side's bottom end
+      [at(raw, 0, 0), at(raw, 2, 0)], // left: from top's left end, to bottom's left end
     ];
-    return edges.map((e, k) => e || [[trims[k][0], 0], [100 - trims[k][1], 0]]);
+    return edges.map((e, k) => trimEdge(e, trims[k][0], trims[k][1]));
   };
 
   const toPoly = (edges) => {
@@ -88,7 +109,7 @@ const tornClips = (rng) => {
     edges[3].slice().reverse().forEach(([u, o]) => pts.push([o, u])); // left, bottom to top
     return `polygon(${pts.map(([a, b]) => `${a.toFixed(2)}% ${b.toFixed(2)}%`).join(',')})`;
   };
-  return { paper: toPoly(fillClean(paperEdge)), photo: toPoly(fillClean(photoEdge)) };
+  return { paper: toPoly(fitCorners(paperEdge)), photo: toPoly(fitCorners(photoEdge)) };
 };
 
 // How far in the paper's torn edge is at position u along a side (so the photo follows the tear).
@@ -123,7 +144,7 @@ function buildCollage(items, seed, cols) {
     const x = left0 + c * colW + (colW - w) / 2 + (rng() - 0.5) * (phone ? 6 : 8);
     const y = heights[c] + rng() * (phone ? 4 : 5);
     heights[c] = y + h + (phone ? 4 : 1.5);
-    const clips = tornClips(rng);
+    const clips = tornClips(rng, a.tear || (a.placeholder ? 'deep' : 'medium'));
     return {
       a, i, x, y, w, frame,
       rot: (rng() - 0.5) * 16,

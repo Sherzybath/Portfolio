@@ -72,6 +72,31 @@ function Gallery() {
     return () => tl.kill();
   }, []);
 
+  // Collage title: every so often one or two random letters twitch, glitch (red/cyan split) or
+  // flicker, on a random timer so it never settles into a rhythm.
+  useEffect(() => {
+    if (layout !== 'collage') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const effects = ['twitch', 'twitch', 'glitch', 'glitch', 'flicker'];
+    const timers = new Set();
+    const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+    const tick = () => {
+      const letters = heroRef.current ? [...heroRef.current.querySelectorAll('.gl')] : [];
+      const count = Math.random() < 0.7 ? 1 : 2;
+      for (let k = 0; k < count && letters.length; k += 1) {
+        const el = letters[Math.floor(Math.random() * letters.length)];
+        const fx = effects[Math.floor(Math.random() * effects.length)];
+        el.classList.remove('twitch', 'glitch', 'flicker');
+        void el.offsetWidth; // restart the animation if the same letter is picked twice
+        el.classList.add(fx);
+        later(() => el.classList.remove(fx), 520);
+      }
+      later(tick, 500 + Math.random() * 1700);
+    };
+    later(tick, 2600); // start once the intro has settled
+    return () => timers.forEach(clearTimeout);
+  }, [layout]);
+
   const setLayout = (id) => {
     setOpenId(null);
     onTheme(null);
@@ -111,7 +136,9 @@ function Gallery() {
         <h1 className={layout === 'collage' ? 'GalleryTitle ransom' : 'GalleryTitle'} aria-label='Gallery'>
           {'GALLERY'.split('').map((c, i) => (
             <span key={i} className='GalleryTitleClip'>
-              <span ref={(el) => (titleRef.current[i] = el)} className={layout === 'collage' ? RANSOM[i] : undefined}>{c}</span>
+              <span ref={(el) => (titleRef.current[i] = el)} className={layout === 'collage' ? RANSOM[i] : undefined}>
+                {layout === 'collage' ? <i className='gl' data-c={c}>{c}</i> : c}
+              </span>
             </span>
           ))}
         </h1>
