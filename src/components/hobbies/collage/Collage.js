@@ -46,7 +46,6 @@ function buildCollage(items, seed, cols) {
       a, i, x, y, w, frame,
       rot: (rng() - 0.5) * 16,
       z: 3 + Math.floor(rng() * 8),
-      crease: rng() < 0.4 ? `${Math.round(60 + rng() * 60)}deg` : null,
       float: { dur: 6 + rng() * 6, delay: -rng() * 10, dist: 0.5 + rng() * 0.9 },
     };
   });
@@ -96,8 +95,6 @@ const Piece = ({ p, n, open }) => {
       <small>{a.medium}</small>
     </span>
   );
-  // A soft fold line across some prints, like they were kept in a pocket.
-  const crease = p.crease ? <span className='cCrease' style={{ '--crease': p.crease }} /> : null;
   let frame;
   if (p.frame === 'print') {
     // a clean cut-out photo, no border, just a shadow
@@ -105,7 +102,6 @@ const Piece = ({ p, n, open }) => {
       <>
         <span className='cPrint'>
           <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
-          {crease}
         </span>
         {label}
       </>
@@ -115,7 +111,6 @@ const Piece = ({ p, n, open }) => {
       <span className='cPolaroid'>
         <span className='cPhoto'>
           <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
-          {crease}
         </span>
         <span className='cStrip'><b>{a.title}</b><small>{String(p.i + 1).padStart(2, '0')}</small></span>
       </span>
@@ -128,7 +123,6 @@ const Piece = ({ p, n, open }) => {
           <span className='cTape right' />
           <span className='cPhoto'>
             <ArtImage item={a} eager={p.i < 6} style={{ width: '100%', height: 'auto' }} />
-            {crease}
           </span>
         </span>
         {label}

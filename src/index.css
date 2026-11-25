@@ -2125,7 +2125,7 @@ body{
 .GalleryTitle.ransom .GalleryTitleClip > span{ font-family: Canopee; font-weight: 400; font-style: normal; }
 .Gallery .GalleryTitle .r1{ background: #f2efe8; color: #111; transform: rotate(-6deg); }
 .Gallery .GalleryTitle .r2{ background: #111; color: #f2efe8; border: 2px solid #f2efe8; transform: rotate(4deg) translateY(0.1em); font-size: 0.82em; }
-.Gallery .GalleryTitle .r3{ background: #2c2b29; color: #f2efe8; transform: rotate(-3deg) translateY(0.08em); font-size: 0.76em; }
+.Gallery .GalleryTitle.ransom .GalleryTitleClip > .r3{ font-family: HomemadeApple, cursive; background: #2c2b29; color: #f2efe8; transform: rotate(-3deg) translateY(0.08em); font-size: 0.5em; line-height: 1.55; padding: 0.06em 0.2em 0 0.12em; }
 .Gallery .GalleryTitle .r4{ background: #d8d4cb; color: #1a1a1a; transform: rotate(5deg) translateY(-0.06em) scaleY(1.15); font-size: 0.9em; }
 .Gallery .GalleryTitle .r5{ background: #e8e2d9; color: #000; transform: rotate(-4deg) scaleY(1.25); }
 .Gallery .GalleryTitle .r6{ background: #fff; color: #111; text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.06em; transform: rotate(7deg); font-size: 0.8em; }
@@ -2147,11 +2147,6 @@ body{
 /* clean cut-out print */
 .cPrint{ display: block; position: relative; box-shadow: 0 0.2vw 0.3vw rgba(0, 0, 0, 0.5), 0 1vw 2.2vw rgba(0, 0, 0, 0.7); }
 .cPhoto{ display: block; position: relative; }
-.cCrease{
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(var(--crease, 100deg), transparent 47%, rgba(255, 255, 255, 0.16) 49.4%, rgba(0, 0, 0, 0.22) 50.6%, transparent 53%);
-  mix-blend-mode: hard-light;
-}
 
 /* polaroid */
 .cPolaroid{ display: block; background: #f1efe9; background-image: radial-gradient(ellipse at 25% 15%, #faf9f6, transparent 65%), linear-gradient(160deg, #f5f3ee, #e4e1da); padding: 6% 6% 0; border-radius: 1px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 0.8vw 1.8vw rgba(0, 0, 0, 0.65); }
