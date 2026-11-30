@@ -1,51 +1,53 @@
 
-import React, { useRef , useState} from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Sherzy from '../../Assets/Images/SherzyChibi.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 import CommandInputBox from './CommandInputBox';
-import {handleTransitionProjects, helpProject, unhandleHelpCommand, undoLoad, onLoadAnimation,  } from '../../Commands';
+import { helpProject, unhandleHelpCommand, undoLoad, onLoadAnimation } from '../../Commands';
 
 import { useNavigate } from 'react-router-dom';
 import { motion, useScroll, useTransform, useMotionValue } from 'framer-motion';
 
-const Compiler = ({ compilerRef, infoBoxRefs, boardRef, currentComponent, setCurrentComponent,  isHelp, setHelp, control, setSwap}) => {
+const Compiler = ({ compilerRef, infoBoxRefs, boardRef, currentComponent, setCurrentComponent,  isHelp, setHelp, control, triggerSwap }) => {
   const listRef = useRef(null);
   const navigate = useNavigate()
   const [isOpen, setOpen] = useState(false);
+
+  // One swap at a time: commands sent mid-transition (or for the project already
+  // on screen) are ignored instead of stacking timeouts and flipping through pages.
+  const swapTimer = useRef(null);
+  useEffect(() => () => clearTimeout(swapTimer.current), []);
+
+  const runProjectSwap = (targetComponent) => {
+    if (swapTimer.current || targetComponent === currentComponent) return;
+    triggerSwap();
+
+    // Every project swap collapses the compiler (before, only /skillweave did,
+    // so /rilli and /rentique left the open help list over the new title).
+    undoLoad(compilerRef, setOpen, setHelp, listRef);
+
+    swapTimer.current = setTimeout(() => {
+      swapTimer.current = null;
+      setCurrentComponent(targetComponent);
+    }, 900);
+  };
+
   const commands = {
     '/help': () => {
       if (isHelp) {
         unhandleHelpCommand(compilerRef, listRef, setHelp);
-    } else {
-      helpProject(compilerRef, listRef, setHelp)
-    }},
+      } else {
+        helpProject(compilerRef, listRef, setHelp);
+      }
+    },
     '/aboutme': () => {
-      navigate("/")
+      navigate('/');
     },
-    
-    '/skillweave': () => {
-      setSwap(true)
-      undoLoad(compilerRef, setOpen, setHelp, listRef)
-      setTimeout(() => {
-        setCurrentComponent('SkillWeave'); 
-      }, 900); 
-      
-    },
-    '/rilli': () => {
-      setSwap(true)
-      setTimeout(() => {
-        setCurrentComponent('Rilli'); 
-      }, 900); 
-      setSwap(false)
-    },
-    '/rentique': () => {
-      setSwap(true)
-      setTimeout(() => {
-        setCurrentComponent('Rentique'); 
-      }, 900); 
-      setSwap(false)
-    },
+
+    '/skillweave': () => runProjectSwap('SkillWeave'),
+    '/rilli': () => runProjectSwap('Rilli'),
+    '/rentique': () => runProjectSwap('Rentique'),
 
   };
   const { scrollYProgress } = useScroll();
@@ -69,7 +71,7 @@ const Compiler = ({ compilerRef, infoBoxRefs, boardRef, currentComponent, setCur
         <CommandInputBox commands={commands} compilerRef={compilerRef}> /</CommandInputBox>
       </div>
       <div className='list' ref={listRef}>
-        <button onClick={commands['/eeeeeeeeeeeeeeeeeeeee']} className='listItem'>
+        <button onClick={commands['/aboutme']} className='listItem'>
           <FontAwesomeIcon icon={faMinus} className='IconFA' />
           <span>/aboutME</span>
         </button> 

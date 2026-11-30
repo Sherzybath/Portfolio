@@ -53,7 +53,7 @@ function Rilli({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs, p
         <div ref={projectCont} className='ProjectCont'>
             <div className='ProjectDeet'>
               <div className='ProjectDeetTop'>
-                <p>Rilli is a user-friendly university timetable system that lets administrators create schedules while allowing students and teachers to access them and add notes effortlessly.</p>
+                <p>A university timetable system. Administrators build the schedule; students and teachers open it and pin their own notes to it.</p>
               </div>
               <div className='ProjectDeetBottom'>
                   <div>
@@ -62,11 +62,11 @@ function Rilli({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs, p
                   </div>
                   <div>
                     <span className='Head'>Tasks</span>
-                    <span className='Text'>UI/UX Design, Custom Animations, Functionalities and Backend, Webflow Integration, GSAP Animations, Responsive Design, Testing and Deployment.</span>
+                    <span className='Text'>UI/UX design, custom GSAP animations, core features, responsive layout, testing and deployment.</span>
                   </div>
                   <div>
-                    <span className='Head'>Link</span>
-                    <span className='Text'>Not Osu</span>
+                    <span className='Head'>Stack</span>
+                    <span className='Text'>HTML, CSS, JavaScript, GSAP</span>
                   </div>
               </div>
             </div>
@@ -83,8 +83,8 @@ function Rilli({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs, p
                 </video> */}
             </div>
             <div>
-              <p>Rilli was developed in collaboration with university administrators to create a seamless and intuitive timetable system.</p>
-              <p>With a focus on accessibility and efficiency, Rilli needed a clean UI, smooth interactions, and a system that both students and faculty could navigate effortlessly. To ensure flexibility and maintainability, I implemented custom animations with GSAP and a responsive design, allowing the platform to adapt across all devices while maintaining a polished experience.</p>
+              <p className='Lead'>Rilli was built together with the university's administrators, who needed a timetable that students and faculty could find their way around without help.</p>
+              <p>That meant a clean interface, quick interactions and nothing to learn. I wrote custom GSAP animations so moving through the week feels smooth, and made every screen responsive, so the same timetable holds up on a phone and on a desktop.</p>
             </div>
             <div className='VIDEO'>
               <YouTubeEmbed videoId="Aq-mfDkpXQk" />
@@ -98,7 +98,7 @@ function Rilli({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRefs, p
                     <source src={Function} type="video/mp4" class="" />
                 </video> */}
             </div>
-            <p>Rilli was where I truly began my journey with HTML, CSS, and JavaScript. While I had a solid grasp of design and layout, diving into functionality and interactivity pushed me to explore more advanced techniques. I experimented with GSAP for animations, refined my responsive design skills, and built custom features that made the system more intuitive. This project was a major learning experience, shaping the way I approach front-end development today.</p>
+            <p>Rilli is where I really started with HTML, CSS and JavaScript. Design and layout already came naturally; making things actually work was the new part. It pulled me into GSAP, sharpened my responsive layouts and had me building features from scratch to make the system easier to use. Much of how I approach front-end work today started here.</p>
 
             
             

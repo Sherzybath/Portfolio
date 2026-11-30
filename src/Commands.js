@@ -43,7 +43,7 @@ export const undoLoad = (compilerRef, setOpen, setHelp, listRef) => {
   });
 
   gsap.to(listRef.current, {
-    opacity: 0,
+    autoAlpha: 0, // autoAlpha = opacity + visibility: a hidden list can't be clicked
     duration: 0.1,
     ease: 'power5.in'
   });
@@ -63,7 +63,7 @@ export const handleHelpCommand = (compilerRef, listRef,setHelp) => {
   });
 
   gsap.to(listRef.current, {
-    opacity: 1,
+    autoAlpha: 1,
     duration: 0.7,
     ease: 'power4.in'
   });
@@ -77,7 +77,7 @@ export const unhandleHelpCommand = (compilerRef, listRef, setHelp) => {
   });
 
   gsap.to(listRef.current, {
-    opacity: 0,
+    autoAlpha: 0,
     duration: 0.2,
     ease: 'power1.inOut'
   });
@@ -96,7 +96,7 @@ export const helpProject = (compilerRef,listRef, setHelp) => {
   });
 
   gsap.to(listRef.current, {
-    opacity: 1,
+    autoAlpha: 1,
     duration: 0.7,
     ease: 'power4.in'
   });

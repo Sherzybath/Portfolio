@@ -25,7 +25,7 @@ function Project() {
   // USE STATES
   // USE STATES
   // USE STATES
-  const [isSwap, setSwap] = useState(false);
+  const [swapTick, setSwapTick] = useState(0);
   const [currentComponent, setCurrentComponent] = useState('Rilli');
   const [isHelp, setHelp] = useState(false);
 
@@ -81,19 +81,25 @@ function Project() {
           delay: 0.5,
           ease: "power4.inOut"
         })
-        gsap.to(videoRef.current, {
-          transform: 'scale(1)',
-          duration: 2.25,
-          ease: "power3.inOut",
-          delay: 0.5,
-        })
+        // videoRef is only attached when a project uses a local <video>; the
+        // YouTube embeds don't, and tweening null spams GSAP warnings.
+        if (videoRef.current) {
+          gsap.to(videoRef.current, {
+            transform: 'scale(1)',
+            duration: 2.25,
+            ease: "power3.inOut",
+            delay: 0.5,
+          })
+        }
+        // Show the compiler early (was delay 3, which left it invisible for ~4-5s
+        // after arriving, so a command typed then went into an unseen box).
         gsap.to(compilerRef.current, {
           top: '2vh',
           left: '1.5vw',
           opacity: '1',
           duration: 0.5,
           ease: "power3.out",
-          delay: 3,
+          delay: 0.6,
         })
         gsap.to(projectCont.current, {
           y: '0',       // Start from below the screen
@@ -134,17 +140,19 @@ function Project() {
   // SPLIT TEXT
 
 
+  const triggerSwap = () => setSwapTick((prev) => prev + 1);
+
   return (
     <div ref={boardRef} className='ProjectDisplay'>
       
-      <Compiler boardRef={boardRef} compilerRef={compilerRef} currentComponent={currentComponent} setCurrentComponent={setCurrentComponent} isHelp={isHelp} setHelp={setHelp} setSwap={setSwap}/>
+      <Compiler boardRef={boardRef} compilerRef={compilerRef} currentComponent={currentComponent} setCurrentComponent={setCurrentComponent} isHelp={isHelp} setHelp={setHelp} triggerSwap={triggerSwap}/>
       {currentComponent === 'Rilli' && <Rilli PillarsRef={PillarsRef} projectCont={projectCont} overlayRef={overlayRef} heroRef={heroRef} videoRef={videoRef} titleRef={titleRef} spanRefs={spanRefs}/>}
       {currentComponent === 'SkillWeave' && <SkillWeave PillarsRef={PillarsRef} projectCont={projectCont} overlayRef={overlayRef} heroRef={heroRef} videoRef={videoRef} titleRef={titleRef} spanRefs={spanRefs}/>}
       {currentComponent === 'Rentique' && <Rentique PillarsRef={PillarsRef} projectCont={projectCont} overlayRef={overlayRef} heroRef={heroRef} videoRef={videoRef} titleRef={titleRef} spanRefs={spanRefs}/>}
       
       <AnimatePresence mode="wait">
         <motion.div
-        key={isSwap + "-in"}
+          key={swapTick + "-in"}
           className="slide-in"
           initial = {{scaleY:0}}
           animate = {{scaleY:0}}
@@ -153,7 +161,7 @@ function Project() {
         />
 
         <motion.div
-         key={isSwap + "-out"}
+          key={swapTick + "-out"}
           className="slide-out"
           initial={{ scaleY: 1 }}
           animate={{ scaleY: 0 }} 

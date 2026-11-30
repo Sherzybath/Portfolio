@@ -31,7 +31,7 @@ function SkillWeave({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRe
   return (
     <div>
       <div ref={heroRef} className='Rilli' style={{background: 'var(--secondary-color)'}}> 
-        <div ref={overlayRef} className='overlay' style={{background: '--primary-color'}}> </div>
+        <div ref={overlayRef} className='overlay' style={{background: 'var(--primary-color)'}}> </div>
         <header>
             <span style={{marginTop: '10vw'}} ref={titleRef} className='Title' >{splitText('SKILLWEAVE')}</span>
         </header>
@@ -46,7 +46,7 @@ function SkillWeave({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRe
             <div ref={projectCont} className='ProjectCont'>
                 <div className='ProjectDeet'>
                   <div className='ProjectDeetTop'>
-                    <p>SkillWeave is a freelance service platform that connects clients with creative professionals through a clean, streamlined experience designed for ease of use and scalability.</p>
+                    <p>A freelance marketplace that connects clients with creative professionals, built to stay simple as it grows.</p>
                   </div>
                   <div className='ProjectDeetBottom'>
                       <div>
@@ -55,11 +55,11 @@ function SkillWeave({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRe
                       </div>
                       <div>
                         <span className='Head'>Tasks</span>
-                        <span className='Text'>Full-Stack Development, React Frontend, TailwindCSS Styling, PostgreSQL Integration, Python AI Chatbot, User Authentication, Messaging System, Dashboard Features.</span>
+                        <span className='Text'>React front end, TailwindCSS styling, PostgreSQL database, Python AI chatbot, user authentication, messaging, dashboards.</span>
                       </div>
                       <div>
-                        <span className='Head'>Link</span>
-                        <span className='Text'>Not Osu</span>
+                        <span className='Head'>Stack</span>
+                        <span className='Text'>React, TailwindCSS, PostgreSQL, Python</span>
                       </div>
                   </div>
                 </div>
@@ -76,8 +76,8 @@ function SkillWeave({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRe
                     </video> */}
                 </div>
                 <div>
-                  <p>SkillWeave was built as a freelance marketplace platform, designed to connect clients and service providers in a simple and intuitive way.</p>
-                  <p>The project called for a functional, minimal interface that could support key features like profile creation, service listings, and conversations between users. I used React and TailwindCSS on the frontend to keep the design lightweight and adaptable across devices. PostgreSQL handled the database, and I brought in a Python-based AI chatbot to guide users and answer questions. This build gave me the chance to bring multiple technologies together into one cohesive and interactive product.</p>
+                  <p className='Lead'>SkillWeave puts clients and freelancers in one place: build a profile, list a service, start a conversation.</p>
+                  <p>The interface had to stay minimal while carrying profiles, service listings and messaging between users. React and TailwindCSS kept the front end light and responsive, PostgreSQL held the data, and a Python AI chatbot guides users and answers their questions. It was my first time pulling that many technologies into one product.</p>
                 </div>
                 <div className='VIDEO'>
                   <YouTubeEmbed videoId="ncwDZNP-Xnc" />
@@ -91,7 +91,7 @@ function SkillWeave({PillarsRef, overlayRef, heroRef, videoRef, titleRef, spanRe
                         <source src={Portfolios} type="video/mp4" class="" />
                     </video> */}
                 </div>
-                <p>SkillWeave was my first serious dive into full-stack development. Built with React on the frontend, PostgreSQL for the database, and styled using TailwindCSS, the project taught me how to structure and connect a complete web application. I also integrated a Python-based AI chatbot to handle user queries, which added an extra layer of functionality and complexity. Designing the user experience, building out core features like profiles and listings, and managing data flow between frontend and backend really helped me understand how full-stack systems work in practice.</p>
+                <p>SkillWeave was my first serious full-stack build. Wiring a React front end to a PostgreSQL database showed me how a complete web app fits together, and the chatbot brought a second language and a new kind of complexity. Designing the experience, building profiles and listings, and moving data between client and server is where full-stack systems finally clicked for me.</p>
                 <div className='VIDEO'>
                   <YouTubeEmbed videoId="kWO2BQfuBg0" />
                     {/* <video ref={videoRef} 
