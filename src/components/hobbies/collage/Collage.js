@@ -48,21 +48,36 @@ function buildCollage(items, seed, cols) {
     const y = heights[c] + rng() * (phone ? 4 : 5);
     heights[c] = y + h + (phone ? 7 : 4.5); // room between rows (labels sit under some prints)
     return {
-      a, i, x, y, w, frame,
+      a, i, x, y, w, h, frame,
       rot: (rng() - 0.5) * 16,
       z: 3 + Math.floor(rng() * 8),
       float: { dur: 6 + rng() * 6, delay: -rng() * 10, dist: 0.5 + rng() * 0.9 },
     };
   });
   const height = Math.max(...heights) + 4;
-  const doodles = Array.from({ length: Math.round(items.length * 1.7) }, () => ({
-    kind: DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)],
-    x: 1 + rng() * 92,
-    y: rng() * (height - 6),
-    size: phone ? 9 + rng() * 9 : 3.5 + rng() * 5.5,
-    rot: (rng() - 0.5) * 50,
-    float: { dur: 5 + rng() * 6, delay: -rng() * 10, dist: 0.6 + rng() * 1.4 },
-  }));
+
+  // Doodles spread evenly: the section is cut into a grid of cells and each cell gets at most one
+  // doodle, jittered inside its cell (purely random positions clumped some areas and left others
+  // empty). Cells a print covers are skipped, so doodles fill the gaps between prints.
+  const cellW = phone ? 24 : 12; // vw
+  const cellH = phone ? 26 : 14; // vw
+  const gridCols = Math.floor(98 / cellW);
+  const gridRows = Math.max(1, Math.floor((height - 2) / cellH));
+  const covered = (cx, cy, s) => pieces.some((p) => (
+    cx + s > p.x - 1 && cx < p.x + p.w + 1 && cy + s > p.y - 1 && cy < p.y + p.h + 1
+  ));
+  const doodles = [];
+  for (let gy = 0; gy < gridRows; gy += 1) {
+    for (let gx = 0; gx < gridCols; gx += 1) {
+      const size = phone ? 9 + rng() * 7 : 3.5 + rng() * 4;
+      const x = 1 + gx * cellW + rng() * Math.max(0, cellW - size);
+      const y = gy * cellH + rng() * Math.max(0, cellH - size);
+      const kind = DOODLE_KINDS[Math.floor(rng() * DOODLE_KINDS.length)];
+      const rot = (rng() - 0.5) * 50;
+      const float = { dur: 5 + rng() * 6, delay: -rng() * 10, dist: 0.6 + rng() * 1.4 };
+      if (!covered(x, y, size) && rng() < 0.75) doodles.push({ kind, x, y, size, rot, float });
+    }
+  }
   const notes = NOTES.filter(() => rng() < 0.4).map((text) => ({
     text,
     x: 3 + rng() * 74,
